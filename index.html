@@ -6598,13 +6598,24 @@ function tasaUSD(){ return Number(DATA.plata.tasaUSD) || null; }
 /* La plata no esta toda en el mismo lado: hay efectivo en la mano y hay plata
    en Nequi y en Daviplata. Cada lugar tiene su propio numero, lo declara ella
    igual que antes (D99) y arriba se ve la suma. */
-const BOLSILLOS_BASE = ['Efectivo','Nequi','Daviplata','Tarjeta'];
+/* Sin Tarjeta: no tiene (27 dic 2026). Si algun dia saca una, la agrega ella. */
+const BOLSILLOS_BASE = ['Efectivo','Nequi','Daviplata'];
 function bolsillos(){
   const P = DATA.plata;
   if(!Array.isArray(P.bolsillos) || !P.bolsillos.length){
     P.bolsillos = BOLSILLOS_BASE.map(nombre=>({ id:uid(), nombre, saldo:null, fecha:'' }));
     /* el saldo unico que tenia antes no se pierde: arranca como efectivo y ella lo corrige */
     if(P.saldo!==null && P.saldo!==''){ P.bolsillos[0].saldo = Number(P.saldo); P.bolsillos[0].fecha = P.saldoFecha || todayStr(); }
+  }
+  /* La Tarjeta que venia de base se va una sola vez, y solo si nunca la uso:
+     si tiene saldo o algun movimiento la nombra, borrarla descuadraria la plata. */
+  if(!P.sinTarjeta){
+    P.sinTarjeta = true;
+    const t = P.bolsillos.find(x=>sinTildes(x.nombre)==='tarjeta' && !x.de);
+    const usada = t && ((t.saldo!==null && t.saldo!=='' && Number(t.saldo)!==0) ||
+      P.bolsillos.some(x=>x.dentroDe===t.id) ||
+      (DATA.events||[]).some(e=>[e.bolsillo, e.de, e.a].includes(t.nombre)));
+    if(t && !usada) P.bolsillos = P.bolsillos.filter(x=>x!==t);
   }
   return P.bolsillos;
 }
