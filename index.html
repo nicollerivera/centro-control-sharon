@@ -1017,6 +1017,108 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
 @media (prefers-reduced-motion: reduce){
   .hero-dibujo,.status-btn.hecho{animation:none;}
 }
+
+/* el mes chiquito de Hoy no existe en el telefono */
+.hoy-mes{display:none;}
+
+/* ---------- en el computador ----------
+   El celular manda: todo lo de arriba es el telefono. Aqui solo se acomoda
+   para una pantalla ancha, como un tablero: el menu de abajo se vuelve una
+   tira de iconos a la izquierda, Hoy se reparte en bloques con el mes al lado
+   del saludo, el Calendario en dos columnas, y la hoja que sube se abre al
+   centro. */
+@media (min-width:900px){
+  body{padding-bottom:40px; padding-left:120px;}
+  .app{max-width:1260px; padding:0 20px 0 0;}
+  .topbar{padding:28px 18px 14px;}
+  .topbar h1{font-size:30px;}
+
+  /* el menu: una tira de iconos a la izquierda; el nombre sale al pasar el mouse */
+  .bottomnav{top:24px; bottom:24px; left:24px; right:auto; width:76px; max-width:none; margin:0;
+    flex-direction:column; justify-content:flex-start; align-items:center; gap:8px; padding:16px 0; border-radius:28px;}
+  .bottomnav::before{content:'B'; width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px; font-family:'Nunito','Bricolage Grotesque',sans-serif; font-size:22px; font-weight:900; color:#fff;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent)); box-shadow:var(--clay-boton);}
+  .navbtn{flex:none; max-width:none; width:50px; height:50px; padding:0; gap:0; font-size:0; border-radius:17px; justify-content:center;}
+  .navbtn svg{width:22px; height:22px;}
+  .navbtn.active{background:linear-gradient(180deg,var(--accent-2),var(--accent)); color:#fff; box-shadow:var(--clay-boton);}
+  .navbtn:hover:not(.active){background:var(--surface-2); color:var(--text);}
+  .navbtn:active{transform:scale(.92);}
+  .navbtn.active svg{transform:none;}
+  .navbtn .badge{top:4px; right:4px;}
+
+  .fab{right:36px; bottom:36px;}
+  .fab:hover{filter:brightness(1.07);}
+  .toast,.aviso-version{bottom:36px; left:calc(50% + 60px);}
+  .barra-sel{left:120px; max-width:720px; border-radius:20px 20px 0 0;}
+
+  /* ---- Hoy como tablero ---- */
+  #view-hoy.active{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 22px; align-items:start;}
+  #hoyPortada{grid-column:1; grid-row:1;}
+  .hoy-mes{display:block; grid-column:2; grid-row:1;}
+  #view-hoy .col-izq{grid-column:1; grid-row:2 / span 2;}
+  #view-hoy .col-der{grid-column:2; grid-row:2;}
+  #view-hoy .col-3{grid-column:2; grid-row:3;}
+  #view-hoy .col-izq > :first-child > :first-child,
+  #view-hoy .col-der > :first-child > :first-child,
+  #view-hoy .col-3 > :first-child > :first-child{margin-top:0;}
+  .rapidos{flex-wrap:wrap; overflow:visible; margin:0 0 4px; padding:2px 0 12px;}
+  .hero{margin-top:0;}
+
+  /* el mes de un vistazo: la misma tarjeta morada del saludo */
+  .hoy-mes{border-radius:28px; padding:18px 18px 16px; color:#fff; margin-bottom:14px;
+    background:linear-gradient(160deg,#A48AFB 0%,#8B6CF6 60%,#7A58EE 100%);
+    box-shadow:0 18px 34px -16px rgba(110,70,230,.75), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(40,10,120,.15);}
+  html[data-tema="oscuro"] .hoy-mes{background:linear-gradient(160deg,#5B44B0 0%,#4A3797 60%,#3E2E82 100%);}
+  .hm-cab{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .hm-mes{font-family:'Nunito',sans-serif; font-size:19px; font-weight:900; text-transform:capitalize;}
+  .hm-ir{border:none; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.2); color:#fff; font:inherit; font-size:12px; font-weight:800; cursor:pointer;}
+  .hm-ir:hover{background:rgba(255,255,255,.3);}
+  .hm-sub{font-size:12.5px; font-weight:600; opacity:.85; margin:3px 0 14px;}
+  .hm-dias{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .hm-dow{text-align:center; font-size:10.5px; font-weight:800; opacity:.7; padding-bottom:2px;}
+  .hm-dia{position:relative; aspect-ratio:1; max-height:40px; justify-self:center; width:100%; max-width:40px; border:none; border-radius:50%;
+    background:rgba(25,5,70,.24); color:#fff; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; font-variant-numeric:tabular-nums;}
+  .hm-dia:hover{background:rgba(255,255,255,.3);}
+  .hm-dia.paso{opacity:.55;}
+  .hm-dia.hay::after{content:''; position:absolute; left:50%; bottom:4px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#FFE08A;}
+  .hm-dia.hoy{background:#fff; color:#6A47E8; box-shadow:0 6px 12px -6px rgba(40,10,120,.7);}
+  .hm-dia.hoy.hay::after{background:#6A47E8;}
+
+  /* ---- Calendario: el mes a la izquierda, el dia a la derecha ---- */
+  #view-calendario.active{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0 28px; align-items:start;}
+  #view-calendario .col-izq{position:sticky; top:110px;}
+  #view-calendario .col-der > :first-child > :first-child{margin-top:0;}
+
+  /* las demas pestañas: una sola columna, pero no tan larga de leer */
+  #view-pendientes,#view-plata,#view-yo{max-width:760px; margin:0 auto;}
+  body[data-vista="pendientes"] .topbar,body[data-vista="plata"] .topbar,body[data-vista="yo"] .topbar{max-width:760px; margin:0 auto;}
+
+  /* la hoja que sube: en pantalla grande es una ventana al centro */
+  .overlay{align-items:center; justify-content:center; padding:24px;}
+  .sheet{max-width:600px; border-radius:28px; max-height:86vh; padding-top:24px; padding-bottom:26px; animation:aparece .2s ease-out;}
+  .sheet-handle{display:none;}
+  @keyframes aparece{from{opacity:0; transform:translateY(12px) scale(.98);} to{opacity:1; transform:none;}}
+
+  /* con mouse se nota que se puede tocar */
+  .ficha,.rapido,.item,.opcion-agregar,.pleg-head,.cal-cell:not(.blank),.vence-fila{transition:transform .12s, box-shadow .12s;}
+  .ficha:hover,.rapido:hover,.opcion-agregar:hover{transform:translateY(-2px);}
+  .cal-cell:not(.blank){cursor:pointer;}
+  .cal-cell:not(.blank):hover{border-color:var(--border-2);}
+}
+/* pantalla ancha de verdad: tres columnas, el saludo y las fichas a lo largo */
+@media (min-width:1180px){
+  #view-hoy.active{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 330px;}
+  #hoyPortada{grid-column:1 / 3;}
+  .hoy-mes{grid-column:3; grid-row:1;}
+  #view-hoy .col-izq{grid-column:1; grid-row:2;}
+  #view-hoy .col-der{grid-column:2; grid-row:2;}
+  #view-hoy .col-3{grid-column:3; grid-row:2;}
+  .fichas{grid-template-columns:repeat(4,1fr);}
+}
+@media (min-width:900px) and (max-height:760px){
+  #view-calendario .col-izq{position:static;}
+}
 </style>
 </head>
 <body data-vista="hoy">
@@ -1034,18 +1136,27 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
   <!-- ===== HOY ===== -->
   <div class="view active" id="view-hoy">
     <div id="hoyPortada"></div>
+    <div class="col-izq">
     <div id="hoyManana"></div>
     <div id="hoyUrgent"></div>
+    </div>
+    <div class="col-der">
     <div id="hoyClasses"></div>
     <div id="hoyList"></div>
+    </div>
+    <div class="col-3">
     <div id="hoyUpcoming"></div>
     <div id="hoyContar"></div>
     <div id="hoyCierre"></div>
     <div id="hoyUrgentListas"></div>
+    </div>
+    <!-- solo en el computador: el mes de un vistazo, al lado del saludo -->
+    <div id="hoyMes" class="hoy-mes"></div>
   </div>
 
   <!-- ===== CALENDARIO ===== -->
   <div class="view" id="view-calendario">
+    <div class="col-izq">
     <div class="cal-nav">
       <button id="calPrev">‹</button>
       <h2 id="calTitle">—</h2>
@@ -1058,12 +1169,15 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-semana" id="calSemana" hidden></div>
+    </div>
+    <div class="col-der">
     <div class="cal-daylist" id="calDayList"></div>
     <div id="choquesSemana"></div>
     <div class="section-title" id="turnosTitulo" style="margin-top:28px;">
       <span>Turnos</span>
     </div>
     <div id="turnosBody"></div>
+    </div>
   </div>
 
   <!-- ===== PENDIENTES ===== -->
@@ -1128,20 +1242,20 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
   <button class="fab" id="fabAdd">+</button>
 
   <div class="bottomnav">
-    <button class="navbtn active" data-view="hoy">
+    <button class="navbtn active" data-view="hoy" title="Hoy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Hoy
     </button>
-    <button class="navbtn" data-view="calendario">
+    <button class="navbtn" data-view="calendario" title="Calendario">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h.01M12 15h.01M16 15h.01"/></svg>Calendario
     </button>
-    <button class="navbtn" data-view="pendientes">
+    <button class="navbtn" data-view="pendientes" title="Pendientes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pendientes
       <span class="badge" id="tareasBadge" style="display:none;">0</span>
     </button>
-    <button class="navbtn" data-view="plata">
+    <button class="navbtn" data-view="plata" title="Plata">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/><path d="M6 15h4"/></svg>Plata
     </button>
-    <button class="navbtn" data-view="yo">
+    <button class="navbtn" data-view="yo" title="Yo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Yo
     </button>
   </div>
@@ -2013,10 +2127,44 @@ function renderHoy(){
 
   renderManana();
   renderCierre();
+  renderHoyMes();
   bindItemClicks();
   bindPendClicks();
   engancharTira(flexBox);
   deATres(flexBox, ':scope > .suelto', 'hoy-sinhora');
+}
+
+/* El mes chiquito de Hoy, que solo se ve en el computador: los dias con algo
+   llevan un punto, y tocar uno abre ese dia en el Calendario. */
+function renderHoyMes(){
+  const caja = document.getElementById('hoyMes');
+  if(!caja) return;
+  const hoy = new Date(), t = todayStr();
+  const y = hoy.getFullYear(), m = hoy.getMonth();
+  const ultimo = new Date(y, m+1, 0).getDate();
+  let dias = DOW_SHORT.map(d=>`<span class="hm-dow">${d.slice(0,2)}</span>`).join('');
+  for(let i=0;i<new Date(y, m, 1).getDay();i++) dias += '<span></span>';
+  let conAlgo = 0;
+  for(let d=1; d<=ultimo; d++){
+    const ds = fmtDate(new Date(y, m, d));
+    const dia = new Date(y, m, d);
+    /* lo mismo que pinta puntos en el Calendario, para que los dos digan igual */
+    const hay = DATA.events.some(e=>e.date===ds && !esMovimientoDePlata(e)) || pendientesConFecha(ds).length > 0
+      || weekdayItems(dia.getDay(), ds).length > 0;
+    if(hay && ds>=t) conAlgo++;
+    dias += `<button class="hm-dia${ds===t?' hoy':''}${ds<t?' paso':''}${hay?' hay':''}" data-dia="${ds}" title="${niceDateShort(ds)}">${d}</button>`;
+  }
+  caja.innerHTML = `
+    <div class="hm-cab">
+      <span class="hm-mes">${MONTHS[m]}</span>
+      <button class="hm-ir" data-dia="${t}">Calendario ›</button>
+    </div>
+    <div class="hm-sub">${conAlgo ? `${conAlgo} ${conAlgo===1?'día':'días'} con algo de aquí al ${ultimo}` : 'Lo que queda del mes está libre'}</div>
+    <div class="hm-dias">${dias}</div>`;
+  caja.querySelectorAll('[data-dia]').forEach(b=>b.onclick = ()=>{
+    calSelected = b.dataset.dia; calDate = parseDate(calSelected);
+    showView('calendario');
+  });
 }
 
 /* ============================================================
