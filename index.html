@@ -4119,108 +4119,84 @@ function openModuleModal(){
 }
 
 /* ---- Nexxa ---- */
-/* Lo que Nexxa tiene y lo que Nexxa espera, con numeros exactos y separados de
-   su plata: en los colchones esta lo que ya entro, y aparte lo que falta
-   cobrar de cada evento (lo pactado menos lo abonado). */
-function cuentaNexxa(){
-  const enColchon = plataDeNexxa();
-  const dMia = deudaDeNexxa(false);
-  const teResta = dMia ? Math.max(0, saldoDeuda(dMia)) : 0;
-  let abonado = 0, pactado = 0, faltaCobrar = 0;
-  (DATA.nexxaEvents||[]).forEach(e=>{
-    if(e.status === 'cotizado') return;              // todavia no es plata de nadie
-    const v = Number(e.value||0), ab = Number(e.abonado||0);
-    pactado += v; abonado += ab;
-    faltaCobrar += Math.max(0, v - ab);
-  });
-  return { enColchon, abonado, pactado, faltaCobrar, teResta,
-    colchones: bolsillosNexxa(), hayColchon: bolsillosNexxa().length > 0 };
+/* Los clientes, los valores y los abonos de Nexxa viven en la app de Nexxa:
+   aqui no se ven (D146). Lo unico que Nexxa tiene que hacer en Bitacora es lo
+   que le quita tiempo a ella: ir a comprar material, ir a un evento, recoger
+   algo. Una cosa, y el dia si lo sabe; la hora nunca es obligatoria.
+   La plata de Nexxa que pasa por su Nequi se sigue restando por detras en
+   Plata, para que "Tengo ahora" no le diga que tiene lo que no es suyo. */
+function nexxaHecha(ev){ return ev.status === 'realizado'; }
+function nexxaTitulo(ev){
+  return ev.client + (ev.type ? ' - ' + ev.type : '') + (ev.quienVa && ev.voy === false ? ' · va ' + ev.quienVa : '');
+}
+function nexxaFila(ev){
+  const cuando = ev.date ? niceDateShort(ev.date) + (ev.start ? ' · ' + ev.start + (ev.end ? '–' + ev.end : '') : '') : 'Sin día';
+  return `<div class="nexxa-card" data-id="${ev.id}" style="${nexxaHecha(ev)?'opacity:.55;':''}">
+    <div class="head">
+      <div><div class="name" style="${nexxaHecha(ev)?'text-decoration:line-through;':''}">${esc(nexxaTitulo(ev))}</div>
+        <div class="meta">${esc(cuando)}</div></div>
+    </div>
+    ${ev.material && !nexxaHecha(ev) ? `<span class="mini-tag" style="background:var(--urgent-soft); color:var(--urgent);">🛒 Comprar: ${esc(ev.materialDesc||'material')}</span>` : ''}
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="small-btn" data-action="hechaNexxa" data-id="${ev.id}">${nexxaHecha(ev) ? 'Deshacer' : 'Hecho'}</button>
+      <button class="small-btn" data-action="delNexxa" data-id="${ev.id}" style="color:var(--urgent);">Quitar</button>
+    </div>
+  </div>`;
 }
 function renderNexxaGestion(){
   const box = document.getElementById('sub-nexxa');
-  const evs = [...DATA.nexxaEvents].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const c = cuentaNexxa();
+  if(!box) return;
+  /* lo que tiene dia va primero y en orden; lo sin dia, despues */
+  const orden = (a,b)=>(a.date?0:1)-(b.date?0:1) || (a.date||'').localeCompare(b.date||'') || (a.start||'').localeCompare(b.start||'');
+  const porHacer = DATA.nexxaEvents.filter(e=>!nexxaHecha(e)).sort(orden);
+  const hechas = DATA.nexxaEvents.filter(nexxaHecha).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   box.innerHTML = `
-    <div class="card nexxa-plata">
-      <div class="lbl">La plata de Nexxa</div>
-      <div class="saldo-num mono">${c.hayColchon ? money(c.enColchon) : '\u2014'}</div>
-      <div class="helptext" style="margin:2px 0 0;">${c.enColchon < 0
-        ? 'Dice menos de cero: hay gastos de Nexxa anotados sin el abono de donde salieron. Anota el abono como ingreso y márcalo "es de Nexxa".'
-        : c.hayColchon
-        ? 'En ' + esc(c.colchones.map(b=>b.nombre).join(' y ')) + '. No entra en tu plata.'
-        : 'Marca en Plata el lugar donde la guardas como colch\u00f3n de Nexxa y aqu\u00ed sale el n\u00famero exacto.'}</div>
-      <div class="nexxa-filas">
-        <div class="fila-res"><span class="que">Pactado</span><span class="val">${esc(money(c.pactado))}</span></div>
-        <div class="fila-res"><span class="que">Ya abonado</span><span class="val">${esc(money(c.abonado))}</span></div>
-        ${c.teResta ? `<div class="fila-res"><span class="que">Te resta a ti</span><span class="val">${esc(money(c.teResta))}</span></div>` : ''}
-        <div class="fila-res"><span class="que">Falta cobrar</span><span class="val" style="color:${c.faltaCobrar?'var(--urgent)':'inherit'}">${esc(money(c.faltaCobrar))}</span></div>
-      </div>
-    </div>
-    ${evs.length ? evs.map(ev=>`
-      <div class="nexxa-card" data-id="${ev.id}">
-        <div class="head">
-          <div><div class="name">${esc(ev.client)}</div><div class="meta">${esc(ev.type||'Evento')} · ${ev.date?niceDateShort(ev.date):'Sin fecha'}${ev.start?' · '+esc(ev.start)+(ev.end?'–'+esc(ev.end):''):''}${ev.value?' · '+money(ev.value):''}</div></div>
-          <span class="status-pill ${esc(ev.status)}">${esc(ev.status)}</span>
-        </div>
-        ${ev.quienVa ? `<span class="mini-tag">👥 ${esc(ev.quienVa)}</span>` : ''}
-        ${ev.material ? `<span class="mini-tag" style="background:var(--urgent-soft); color:var(--urgent);">🛒 Comprar: ${esc(ev.materialDesc||'material')}</span>` : ''}
-        ${Number(ev.value) ? `<div class="helptext" style="margin:8px 0 0;">${esc(money(ev.abonado||0))} abonado · faltan ${esc(money(Math.max(0, Number(ev.value) - Number(ev.abonado||0))))}</div>` : ''}
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="small-btn" data-action="cycleNexxaStatus" data-id="${ev.id}">Cambiar estado</button>
-          <button class="small-btn" data-action="delNexxa" data-id="${ev.id}" style="color:var(--urgent);">Eliminar</button>
-        </div>
-      </div>`).join('') : '<div class="empty-card">Aún no registras eventos de Nexxa.</div>'}
-
+    <div class="helptext" style="margin:0 0 10px;">Solo lo que te quita tiempo. Los clientes y la plata siguen en la app de Nexxa.</div>
+    ${porHacer.length ? porHacer.map(nexxaFila).join('') : '<div class="empty-card">Nada de Nexxa por hacer. Con el + lo anotas: "comprar globos", "ir al evento".</div>'}
+    ${hechas.length ? plegable('nexxa-hechas', 'Ya hechas', String(hechas.length), hechas.slice(0, 15).map(nexxaFila).join('')) : ''}
   `;
-  const _b_addNexxaBtn = document.getElementById('addNexxaBtn'); if(_b_addNexxaBtn) _b_addNexxaBtn.onclick = openNexxaModal;
-  box.querySelectorAll('[data-action="cycleNexxaStatus"]').forEach(b=>{
+  box.querySelectorAll('[data-action="hechaNexxa"]').forEach(b=>{
     b.onclick = ()=>{
       const ev = DATA.nexxaEvents.find(x=>x.id===b.dataset.id);
-      const order = ['cotizado','confirmado','realizado'];
-      ev.status = order[(order.indexOf(ev.status)+1)%order.length];
-      setLinkedEventStatus('nexxaEvent', ev.id, ev.status==='realizado'?'hecho':ev.status==='confirmado'?'progreso':'pendiente');
-      saveData(); renderNexxaGestion();
+      if(!ev) return;
+      ev.status = nexxaHecha(ev) ? 'confirmado' : 'realizado';
+      setLinkedEventStatus('nexxaEvent', ev.id, nexxaHecha(ev) ? 'hecho' : 'pendiente');
+      saveData(); renderAll();
     };
   });
   box.querySelectorAll('[data-action="delNexxa"]').forEach(b=>{
-    b.onclick = ()=>{ DATA.nexxaEvents = DATA.nexxaEvents.filter(x=>x.id!==b.dataset.id); removeLinkedEvent('nexxaEvent', b.dataset.id); saveData(); renderNexxaGestion(); };
+    b.onclick = ()=>{ DATA.nexxaEvents = DATA.nexxaEvents.filter(x=>x.id!==b.dataset.id); removeLinkedEvent('nexxaEvent', b.dataset.id); saveData(); renderAll(); };
   });
 }
+/* Un renglon y el dia. Hoy y Mañana a un toque, porque casi siempre es eso. */
 function openNexxaModal(){
-  openSheet(`<h3>Agregar evento Nexxa</h3>
-    <div class="field"><label>Cliente</label><input type="text" id="f_nclient" placeholder="Nombre del cliente"></div>
-    <div class="field-row">
-      <div class="field"><label>Tipo de evento</label><input type="text" id="f_ntype" placeholder="Ej: Cumpleaños, boda..."></div>
-      <div class="field"><label>Fecha</label><input type="date" id="f_ndate"></div>
+  const hoy = todayStr(), manana = fmtDate(addDays(new Date(), 1));
+  openSheet(`<h3>Algo de Nexxa</h3>
+    <div class="field"><label>¿Qué toca?</label><input type="text" id="f_nque" placeholder="Ej: comprar globos plateados, ir al evento"></div>
+    <div class="field"><label>¿Qué día?</label>
+      <div class="chiprow envuelve" id="f_ndias">
+        <button type="button" class="chip" data-dia="${hoy}">Hoy</button>
+        <button type="button" class="chip" data-dia="${manana}">Mañana</button>
+        <button type="button" class="chip" data-dia="">Sin día</button>
+      </div>
+      <input type="date" id="f_ndate" style="margin-top:8px;">
     </div>
-    <div class="field-row">
-      <div class="field"><label>Hora inicio</label><input type="time" id="f_nstart"></div>
-      <div class="field"><label>Hora fin</label><input type="time" id="f_nend"></div>
-    </div>
-    <div class="field-row">
-      <div class="field"><label>Estado</label><select id="f_nstatus"><option value="cotizado">Cotizado</option><option value="confirmado">Confirmado</option><option value="realizado">Realizado</option></select></div>
-      <div class="field"><label>Valor</label><input type="number" id="f_nvalue" placeholder="$"></div>
-    </div>
-    <div class="field"><label>Ya abonaron</label><input type="number" id="f_nabono" placeholder="$ — lo que ya te pagaron"></div>
-    <div class="field"><label>¿Quién va?</label><input type="text" id="f_nquien" placeholder="Ej: Sharon, Karen"></div>
-    <label class="field-check"><input type="checkbox" id="f_nvoy" checked>
-      <span>Voy yo<br><span class="helptext" style="margin:2px 0 0;">Si no vas, el evento mueve plata pero no te ocupa el tiempo ni entra en los choques.</span></span></label>
-    <div class="field-check"><input type="checkbox" id="f_nmaterial"><label for="f_nmaterial">Toca comprar material</label></div>
-    <div class="field" id="materialDescField" style="display:none"><label>¿Qué material?</label><input type="text" id="f_nmatdesc" placeholder="Ej: Globos plateados, telón..."></div>
+    <div class="field"><label>Hora, si la sabes</label><input type="time" id="f_nstart"></div>
     <div class="sheet-actions"><button class="btn btn-primary" id="saveNexxa">Guardar</button></div>`);
-  document.getElementById('f_nmaterial').onchange = (e)=>{ document.getElementById('materialDescField').style.display = e.target.checked ? 'block' : 'none'; };
+  const fecha = document.getElementById('f_ndate');
+  const pintar = ()=>document.querySelectorAll('#f_ndias .chip').forEach(c=>c.classList.toggle('active', c.dataset.dia===fecha.value));
+  document.querySelectorAll('#f_ndias .chip').forEach(c=>c.onclick = ()=>{ fecha.value = c.dataset.dia; pintar(); });
+  fecha.onchange = pintar;
+  pintar();
+  setTimeout(()=>{ const i = document.getElementById('f_nque'); if(i) i.focus(); }, 50);
   document.getElementById('saveNexxa').onclick = ()=>{
-    const client = document.getElementById('f_nclient').value.trim();
-    if(!client){ alert('Ponle el nombre del cliente'); return; }
-    const date = document.getElementById('f_ndate').value;
-    const start = document.getElementById('f_nstart').value;
-    const end = document.getElementById('f_nend').value;
-    const type = document.getElementById('f_ntype').value;
-    const obj = { id:uid(), client, type, date, start, end, status:document.getElementById('f_nstatus').value, value:document.getElementById('f_nvalue').value||0, quienVa:document.getElementById('f_nquien').value, voy:document.getElementById('f_nvoy').checked, abonado:Number(document.getElementById('f_nabono').value)||0, material:document.getElementById('f_nmaterial').checked, materialDesc:document.getElementById('f_nmatdesc').value };
+    const que = document.getElementById('f_nque').value.trim();
+    if(!que){ alert('Escribe qué toca hacer'); return; }
+    const date = fecha.value, start = document.getElementById('f_nstart').value;
+    const obj = { id:uid(), client:que, type:'', date, start, end:'', status:'confirmado', voy:true };
     DATA.nexxaEvents.push(obj);
-    const ev = addLinkedEvent('nexxa', client + (type?' - '+type:''), date, start, end, 'nexxaEvent', obj.id);
-    if(ev){ ev.status = obj.status==='realizado'?'hecho':obj.status==='confirmado'?'progreso':'pendiente'; ev.noVoy = !obj.voy; }
-    saveData(); closeSheet(); renderNexxaGestion();
+    addLinkedEvent('nexxa', que, date, start, '', 'nexxaEvent', obj.id);
+    saveData(); closeSheet(); renderAll();
   };
 }
 
@@ -5036,7 +5012,7 @@ function opcionesDeAgregar(){
       { que:'Una publicación', nota:'programarla o anotarla', hacer:()=>openPublicacionModal() },
       { que:'Importar parrilla', nota:'tu Excel de contenido', hacer:()=>importarParrilla() }
     ];
-    if(sub==='nexxa') return [{ que:'Un evento de Nexxa', nota:'', hacer:()=>openNexxaModal() }];
+    if(sub==='nexxa') return [{ que:'Algo de Nexxa', nota:'', hacer:()=>openNexxaModal() }];
     if(sub==='trabajo') return [{ que:'Un cliente o empresa', nota:'', hacer:()=>openClientModal() }];
     if(sub==='gym'){
       const rs = gymData().rutinas;
@@ -5048,6 +5024,7 @@ function opcionesDeAgregar(){
     return [
       { que:'Una lista nueva', nota:'como una nota de Keep', hacer:()=>openListaModal(null) },
       { que:'Algo con fecha', nota:'lo sin fecha va en su lista', hacer:()=>openEventModal() },
+      { que:'Algo de Nexxa', nota:'comprar material, ir a un evento', hacer:()=>openNexxaModal() },
       { que:'Algo que ya hiciste', nota:'para que quede registrado', hacer:()=>openYaHiceModal() }
     ];
   }
@@ -5056,6 +5033,7 @@ function opcionesDeAgregar(){
   if(vista==='hoy') return [
     { que:'Algo que ya hice', nota:'el gym, un rato de celular, lo que cambió', hacer:()=>openYaHiceModal() },
     { que:'Cuánto dormí', nota:'aunque te hayas acostado a las 2', hacer:()=>openSuenoModal() },
+    { que:'Algo de Nexxa', nota:'comprar material, ir a un evento', hacer:()=>openNexxaModal() },
     { que:'Algo con fecha y hora', nota:'una cita, un evento', hacer:()=>openEventModal() }
   ];
   return [{ que:'Algo con fecha y hora', nota:'', hacer:()=>openEventModal() }];

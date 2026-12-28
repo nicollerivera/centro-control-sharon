@@ -298,11 +298,11 @@ export function avisosDeHoy(data, ahora = new Date()) {
   });
 
   (data.nexxaEvents || []).forEach((e) => {
-    if (e.date !== hoy || e.voy === false) return;
+    if (e.date !== hoy || e.voy === false || e.status === 'realizado') return;
     out.push({
       tipo: 'nexxa',
       clave: hoy + ':hoy-nexxa:' + e.id,
-      titulo: 'Evento hoy: ' + e.client,
+      titulo: 'Nexxa hoy: ' + e.client,
       cuerpo: [e.start, e.type].filter(Boolean).join(' \u00b7 ') || 'Nexxa',
       ir: 'pendientes',
     });
