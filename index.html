@@ -3149,11 +3149,14 @@ function openRoutineModal(existente, fecha){
     </div>
     ${repartible ? `<div class="helptext" style="margin:-6px 0 14px;">Aquí adentro hay ${conHoraPropia(repartible)} horas distintas: parece la rutina entera en un solo bloque.
       <button class="btn btn-ghost" id="repartirRutina" style="padding:4px 0; display:block;">Repartirla en ${repartible.bloques.length} bloques</button></div>` : ''}
+    ${existente && esDeLaU(existente) ? `<button class="btn btn-ghost" id="descansoR" style="padding:4px 0; display:block; margin-bottom:8px;">🌴 ${enVacaciones(todayStr()) ? 'En descanso hasta el ' + esc(niceDateShort((DATA.vacaciones||{}).hasta || todayStr())) : 'Estoy en descanso'}</button>` : ''}
     ${existente && esDelColegio(existente) ? `<button class="btn btn-ghost" id="joelVacasR" style="padding:4px 0; display:block; margin-bottom:8px;">🌴 ${joelDeVacaciones(todayStr()) ? 'Joel está de vacaciones hasta el ' + esc(niceDateShort((DATA.vacacionesJoel||{}).hasta || todayStr())) : 'Joel está de vacaciones'}</button>` : ''}
     <div class="sheet-actions">
       ${existente?`<button class="btn btn-ghost" id="delRoutine">Borrar</button>`:''}
       <button class="btn btn-primary" id="saveRoutine">Guardar</button>
     </div>`);
+  const descR = document.getElementById('descansoR');
+  if(descR) descR.onclick = ()=>openDescansoModal(fecha || todayStr());
   const joelR = document.getElementById('joelVacasR');
   if(joelR) joelR.onclick = ()=>openVacasJoelModal(fecha || todayStr());
   if(repartible) document.getElementById('repartirRutina').onclick = ()=>
