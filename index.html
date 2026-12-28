@@ -1469,10 +1469,29 @@ function enVacaciones(fecha){
   return fecha >= v.desde && (!v.hasta || fecha <= v.hasta);
 }
 function esDeLaU(r){ return r.auto==='universidad' || r.cat==='universidad'; }
+/* Las vacaciones de Joel son aparte de las de ella: casi siempre ella
+   descansa y el sigue yendo al colegio, pero a veces coinciden. Mientras el
+   esta de vacaciones, llevarlo y recogerlo no sale, como si hubiera que ir. */
+function esDelColegio(r){
+  const t = sinTildes((r.title||'') + ' ' + (r.notes||''));
+  return /\bjoel\b|colegio/.test(t);
+}
+function joelDeVacaciones(fecha){
+  const v = DATA.vacacionesJoel;
+  if(!fecha || !v || !v.desde) return false;
+  return fecha >= v.desde && (!v.hasta || fecha <= v.hasta);
+}
+/* Lo que se repite y ese dia no va: la U si ella descansa, el colegio si Joel. */
+function noVaEseDia(r, fecha){
+  return (enVacaciones(fecha) && esDeLaU(r)) || (joelDeVacaciones(fecha) && esDelColegio(r));
+}
 /* El lunes y el domingo de la semana en la que cae ese dia: un descanso se
-   piensa por semanas, no por fechas sueltas. */
+   piensa por semanas, no por fechas sueltas. Un domingo, "esta semana" ya se
+   acabo: el descanso que se dice ese dia es el de la semana que empieza
+   manana. Si no, se marcaba hasta hoy y al otro dia volvian las clases. */
 function semanaDe(fecha){
-  const d = parseDate(fecha || todayStr());
+  let d = parseDate(fecha || todayStr());
+  if(d.getDay() === 0) d = addDays(d, 1);
   const lunes = addDays(d, -((d.getDay() + 6) % 7));
   return { desde: fmtDate(lunes), hasta: fmtDate(addDays(lunes, 6)) };
 }
@@ -1486,7 +1505,7 @@ function weekdayItems(dayIdx, fecha){
   const vacas = enVacaciones(fecha);
   const hayClases = !vacas && DATA.subjects.some(s=>s.day===dayIdx);
   if(!vacas) DATA.subjects.filter(s=>s.day===dayIdx).forEach(s=>items.push({name:s.name, start:s.start, end:s.end, color:'var(--c-uni)', tag:'clase', materia:s}));
-  DATA.routines.filter(r=>r.days.includes(dayIdx) && !(vacas && esDeLaU(r))).forEach(r=>{
+  DATA.routines.filter(r=>r.days.includes(dayIdx) && !noVaEseDia(r, fecha)).forEach(r=>{
     /* si ya cargo las materias de ese dia, el bloque generico de Universidad
        sobra: seria la misma cosa dos veces */
     if(r.auto==='universidad' && hayClases) return;
@@ -3130,10 +3149,13 @@ function openRoutineModal(existente, fecha){
     </div>
     ${repartible ? `<div class="helptext" style="margin:-6px 0 14px;">Aquí adentro hay ${conHoraPropia(repartible)} horas distintas: parece la rutina entera en un solo bloque.
       <button class="btn btn-ghost" id="repartirRutina" style="padding:4px 0; display:block;">Repartirla en ${repartible.bloques.length} bloques</button></div>` : ''}
+    ${existente && esDelColegio(existente) ? `<button class="btn btn-ghost" id="joelVacasR" style="padding:4px 0; display:block; margin-bottom:8px;">🌴 ${joelDeVacaciones(todayStr()) ? 'Joel está de vacaciones hasta el ' + esc(niceDateShort((DATA.vacacionesJoel||{}).hasta || todayStr())) : 'Joel está de vacaciones'}</button>` : ''}
     <div class="sheet-actions">
       ${existente?`<button class="btn btn-ghost" id="delRoutine">Borrar</button>`:''}
       <button class="btn btn-primary" id="saveRoutine">Guardar</button>
     </div>`);
+  const joelR = document.getElementById('joelVacasR');
+  if(joelR) joelR.onclick = ()=>openVacasJoelModal(fecha || todayStr());
   if(repartible) document.getElementById('repartirRutina').onclick = ()=>
     revisarLoQueConto(todayStr(), filasDeLoLeido(repartible), existente.id, existente.days);
 
@@ -3155,11 +3177,14 @@ function openRoutineModal(existente, fecha){
       <div class="sheet-actions" style="flex-direction:column; align-items:stretch; gap:8px;">
         <button class="btn btn-primary" id="rutSoloHoy">Solo el ${esc(niceDateShort(fecha))}</button>
         ${esDeLaU(existente) ? `<button class="btn btn-ghost" id="rutDescanso" style="margin:0;">Estoy en semana de descanso</button>` : ''}
+        ${esDelColegio(existente) ? `<button class="btn btn-ghost" id="rutJoel" style="margin:0;">Joel está de vacaciones</button>` : ''}
         <button class="btn btn-danger" id="rutSiempre" style="margin:0; padding-left:16px;">Borrarla de todas las semanas</button>
       </div>`);
     /* la semana de descanso es una sola cosa: se dice una vez y no dia por dia */
     const rutD = document.getElementById('rutDescanso');
     if(rutD) rutD.onclick = ()=>openDescansoModal(fecha);
+    const rutJ = document.getElementById('rutJoel');
+    if(rutJ) rutJ.onclick = ()=>openVacasJoelModal(fecha);
     document.getElementById('rutSoloHoy').onclick = ()=>{
       /* se fija, no se alterna: si ya estaba saltado, saltado se queda */
       if(estadoRepetido(fecha, 'rutina:'+existente.id) !== 'saltado')
@@ -5821,38 +5846,74 @@ function openPeriodModal(){
    de Universidad en tu día, o desde el botón de arriba. Y se piensa por
    semanas, que es como se descansa. */
 function openDescansoModal(fecha){
-  const sem = semanaDe(fecha);
+  vacacionesSheet({
+    clave:'vacaciones', fecha, enCurso: enVacaciones(todayStr()),
+    titulo: en => en ? 'Estás en descanso' : '¿Estás en descanso?',
+    ayuda:'Esos días no te marca clases ni nada de la universidad, y un turno encima no te sale en rojo.',
+    volvio:'Ya volví',
+    puesto: h => 'En descanso hasta el ' + niceDateShort(h) + '. La universidad no te aparece.',
+    quitado:'Listo, vuelve la universidad.',
+    /* casi nunca coinciden, pero cuando si, se dice aqui mismo y no dos veces */
+    conJoel:true
+  });
+}
+function openVacasJoelModal(fecha){
+  vacacionesSheet({
+    clave:'vacacionesJoel', fecha, enCurso: joelDeVacaciones(todayStr()),
+    titulo: en => en ? 'Joel está de vacaciones' : '¿Joel está de vacaciones?',
+    ayuda:'Esos días no te sale llevarlo ni recogerlo del colegio. Tus clases siguen como estén.',
+    volvio:'Ya volvió al colegio',
+    puesto: h => 'Joel de vacaciones hasta el ' + niceDateShort(h) + '. Lo del colegio no te aparece.',
+    quitado:'Listo, vuelve lo del colegio de Joel.'
+  });
+}
+/* Una sola hoja para los dos descansos: el de ella y el de Joel. */
+function vacacionesSheet(o){
+  const sem = semanaDe(o.fecha);
   const otra = semanaDe(fmtDate(addDays(parseDate(sem.desde), 7)));
-  const v = DATA.vacaciones || {};
-  const enDescanso = enVacaciones(todayStr());
-  openSheet(`<h3>${enDescanso ? 'Estás en descanso' : '¿Estás en descanso?'}</h3>
-    <div class="helptext" style="margin:-4px 0 14px;">Esos días no te marca clases ni nada de la universidad, y un turno encima no te sale en rojo.</div>
-    ${enDescanso ? '' : `<div class="sheet-actions" style="flex-direction:column; align-items:stretch; gap:8px; margin-bottom:16px;">
-      <button class="btn btn-primary" id="d_estaSem">Toda esta semana</button>
-      <button class="btn btn-ghost" id="d_dosSem" style="margin:0;">Esta semana y la que viene</button>
-    </div>`}
+  const v = DATA[o.clave] || {};
+  const domingo = parseDate(o.fecha || todayStr()).getDay() === 0;
+  const vj = DATA.vacacionesJoel || {};
+  const joelIgual = !!(vj.desde && vj.desde === v.desde && vj.hasta === v.hasta);
+  const masUna = v.hasta ? fmtDate(addDays(parseDate(v.hasta), 7)) : '';
+  openSheet(`<h3>${o.titulo(o.enCurso)}</h3>
+    <div class="helptext" style="margin:-4px 0 14px;">${o.ayuda}</div>
+    <div class="sheet-actions" style="flex-direction:column; align-items:stretch; gap:8px; margin-bottom:16px;">
+      ${o.enCurso
+        ? (masUna ? `<button class="btn btn-ghost" id="d_masUna" style="margin:0;">Una semana más (hasta el ${esc(niceDateShort(masUna))})</button>` : '')
+        : `<button class="btn btn-primary" id="d_estaSem">${domingo ? 'Toda la semana que viene' : 'Toda esta semana'}</button>
+           <button class="btn btn-ghost" id="d_dosSem" style="margin:0;">${domingo ? 'Las dos semanas que vienen' : 'Esta semana y la que viene'}</button>`}
+    </div>
     <div class="field-row" style="margin:0;">
       <div class="field"><label>Desde</label><input type="date" id="d_desde" value="${esc(v.desde || sem.desde)}"></div>
       <div class="field"><label>Hasta</label><input type="date" id="d_hasta" value="${esc(v.hasta || sem.hasta)}"></div>
     </div>
+    ${o.conJoel ? `<label style="display:flex; gap:8px; align-items:center; margin-top:12px; font-size:14px;">
+      <input type="checkbox" id="d_joel" ${joelIgual ? 'checked' : ''}> Joel también está de vacaciones esos días</label>` : ''}
     <div class="sheet-actions">
-      ${enDescanso ? `<button class="btn btn-ghost" id="d_volvi">Ya volví</button>` : ''}
+      ${o.enCurso ? `<button class="btn btn-ghost" id="d_volvi">${o.volvio}</button>` : ''}
       <button class="btn btn-primary" id="d_guardar">Guardar</button>
     </div>`);
+  const conJoel = ()=>{ const c = document.getElementById('d_joel'); return c && c.checked; };
   const poner = (desde, hasta)=>{
-    DATA.vacaciones = { desde, hasta };
+    const joel = conJoel();
+    DATA[o.clave] = { desde, hasta };
+    if(joel) DATA.vacacionesJoel = { desde, hasta };
+    else if(o.conJoel && joelIgual) DATA.vacacionesJoel = { desde:'', hasta:'' };
     saveData(); closeSheet(); renderAll(); renderMaterias(); refrescarDiaCalendario();
-    avisar('En descanso hasta el ' + niceDateShort(hasta) + '. La universidad no te aparece.');
+    avisar(o.puesto(hasta) + (joel ? ' Ni lo del colegio de Joel.' : ''));
   };
   const est = document.getElementById('d_estaSem');
   if(est) est.onclick = ()=>poner(sem.desde, sem.hasta);
   const dos = document.getElementById('d_dosSem');
   if(dos) dos.onclick = ()=>poner(sem.desde, otra.hasta);
+  const mas = document.getElementById('d_masUna');
+  if(mas) mas.onclick = ()=>poner(v.desde, masUna);
   const volvi = document.getElementById('d_volvi');
   if(volvi) volvi.onclick = ()=>{
-    DATA.vacaciones = { desde:'', hasta:'' };
+    DATA[o.clave] = { desde:'', hasta:'' };
     saveData(); closeSheet(); renderAll(); renderMaterias(); refrescarDiaCalendario();
-    avisar('Listo, vuelve la universidad.');
+    avisar(o.quitado);
   };
   document.getElementById('d_guardar').onclick = ()=>{
     const desde = document.getElementById('d_desde').value;
@@ -5983,10 +6044,9 @@ function bloquesDelDia(fecha, exceptoTurnoId){
     if(e.cat==='nexxa' && e.noVoy) return;        // si no vas, no te ocupa el tiempo (D129)
     out.push({ titulo:e.title, desde:minutosDe(e.start), hasta: e.end ? finEnMinutos(e.start, e.end) : minutosDe(e.start), fuente:'evento', flex:flexDe(e), ref:e });
   });
-  const vacas = enVacaciones(fecha);
   (DATA.routines||[]).forEach(r=>{
     if(!r.days || !r.days.includes(dow) || !r.start) return;
-    if(vacas && esDeLaU(r)) return;                 // en descanso no hay clase con que chocar
+    if(noVaEseDia(r, fecha)) return;                // en descanso no hay clase (ni colegio) con que chocar
     out.push({ titulo:r.title, desde:minutosDe(r.start), hasta:finEnMinutos(r.start, r.end||r.start), fuente:'rutina', flex:flexDe(r), ref:r });
   });
   return out.filter(b=>b.desde!==null && b.hasta!==null);

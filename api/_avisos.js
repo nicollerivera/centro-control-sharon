@@ -133,9 +133,11 @@ function bloquesDelDia(data, fecha) {
     out.push({ desde: minutosDe(e.start), hasta: finEnMinutos(e.start, e.end || e.start) });
   });
   const vacas = enVacaciones(data, fecha);
+  const joelVacas = enVacaciones({ vacaciones: data && data.vacacionesJoel }, fecha);
   (data.routines || []).forEach((r) => {
     if (!r.days || !r.days.includes(dow) || !r.start) return;
-    if (vacas && r.cat === 'universidad') return;   // en descanso esa franja esta libre
+    if (vacas && (r.cat === 'universidad' || r.auto === 'universidad')) return;   // en descanso esa franja esta libre
+    if (joelVacas && delColegio(r)) return;   // Joel de vacaciones: no hay colegio
     out.push({ desde: minutosDe(r.start), hasta: finEnMinutos(r.start, r.end || r.start) });
   });
   return out.filter((b) => b.desde !== null && b.hasta !== null).sort((x, y) => x.desde - y.desde);
@@ -186,6 +188,12 @@ function enVacaciones(data, fecha) {
   const v = data && data.vacaciones;
   if (!v || !v.desde) return false;
   return fecha >= v.desde && (!v.hasta || fecha <= v.hasta);
+}
+/* Las vacaciones de Joel van aparte (data.vacacionesJoel): mientras duran,
+   llevarlo y recogerlo no ocupa ese dia. */
+function delColegio(r) {
+  const t = ((r.title || '') + ' ' + (r.notes || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return /\bjoel\b|colegio/.test(t);
 }
 function clasesDelDia(data, fecha) {
   if (enVacaciones(data, fecha)) return [];
