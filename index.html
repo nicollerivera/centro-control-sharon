@@ -22,11 +22,11 @@ try{
 <meta name="apple-mobile-web-app-title" content="Bitácora">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEE8FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17131F" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Tokens tomados tal cual del lienzo de pantallas. Modo claro. */
@@ -127,6 +127,7 @@ h1,h2,h3,.display{font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-
   margin:12px 0 -6px; padding:7px 9px; border-radius:9px; background:var(--accent-soft);}
 .contar-mismo input{margin-top:1px; flex:none;}
 .contar-mismo b{color:var(--text);}
+.sheet .contar{margin-bottom:6px;}
 
 .contar-otrodia{grid-column:1/-1; font-size:11px; font-weight:600; color:var(--text-dim); margin:6px 0 -2px;}
 .mono,.hora,.monto{font-variant-numeric:tabular-nums; letter-spacing:-0.01em;}
@@ -554,7 +555,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .lugares{display:grid; gap:8px; margin-top:6px;}
 .lugar{display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:12px 13px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;}
 .lugar.sel{border-color:var(--c-trabajo); background:color-mix(in srgb, var(--c-trabajo) 8%, var(--surface));}
-.lugar .ini{flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; color:#fff; background:var(--c-trabajo); font-family:'Bricolage Grotesque',sans-serif;}
+.lugar .ini{flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; color:#fff; background:var(--c-trabajo); font-family:'Nunito',sans-serif;}
 .lugar .nom{font-weight:600; font-size:15px;}
 .lugar .sub{font-size:12.5px; color:var(--text-muted); margin-top:1px;}
 .choque-head{display:flex; align-items:center; gap:8px; color:var(--urgent); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em;}
@@ -609,7 +610,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .cal-cell.selected{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
 .cal-cell.selected .dots span{background:rgba(255,255,255,.92) !important;}
 /* en oscuro el morado es claro: encima va tinta oscura, no blanca */
-html[data-tema="oscuro"] .cal-cell.selected{color:#101218;}
+html[data-tema="oscuro"] .cal-cell.selected{color:#17131F;}
 html[data-tema="oscuro"] .cal-cell.selected .dots span{background:rgba(16,18,24,.8) !important;}
 .cal-daylist{margin-top:18px;}
 
@@ -803,9 +804,216 @@ html[data-tema="oscuro"] .cal-cell.selected .dots span{background:rgba(16,18,24,
 .urg[data-nivel="normal"]{background:var(--surface-3); color:var(--text-dim);}
 .urg[data-nivel="importante"]{background:var(--accent-soft); color:var(--accent);}
 .urg[data-nivel="urgente"]{background:var(--urgent-soft); color:var(--urgent);}
+
+/* ============================================================
+   ARCILLA (dic 2026). Sharon pidio la app "mas chevere, interactiva y
+   facil" con una imagen de referencia: lila suave, tarjetas esponjosas
+   que parecen de plastilina, fichas de colores pastel y letra redondeada.
+   Reemplaza D56 (morado solo en detalles) y D117 (esquinas discretas).
+   Va al final para ganarle a lo de arriba sin tocar regla por regla.
+============================================================ */
+:root{
+  --bg:#EEE8FB;
+  --surface:#FCFAFF;
+  --surface-2:#F3EEFC;
+  --surface-3:#E9E1F8;
+  --border:rgba(110,80,190,.10);
+  --border-2:#DCD2F2;
+  --text:#2B2340;
+  --text-muted:#6E6488;
+  --text-dim:#9B92B4;
+  --accent:#8B6CF6;
+  --accent-2:#A88BFF;
+  --accent-soft:rgba(139,108,246,.14);
+  --radius:22px;
+  --radius-sm:18px;
+  --clay:0 12px 26px -14px rgba(96,64,180,.45), 0 2px 4px rgba(96,64,180,.06), inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(96,64,180,.06);
+  --clay-hundido:inset 0 2px 5px rgba(96,64,180,.12), inset 0 -1px 0 rgba(255,255,255,.8);
+  --clay-boton:0 8px 16px -8px rgba(110,70,230,.7), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(40,10,120,.18);
+  /* las cuatro fichas pastel de la portada */
+  --p-lila:#E6DEFF;   --p-lila-t:#4B2FA8;   --p-lila-i:#8B6CF6;
+  --p-rosa:#FFE0E3;   --p-rosa-t:#A1263A;   --p-rosa-i:#F2667E;
+  --p-miel:#FFF0CC;   --p-miel-t:#875A00;   --p-miel-i:#F5B52E;
+  --p-cielo:#DCEBFF;  --p-cielo-t:#1D4E9E;  --p-cielo-i:#4F8DF5;
+  --p-menta:#D8F5E8;  --p-menta-t:#0F6B47;  --p-menta-i:#2BB884;
+}
+html[data-tema="oscuro"]{
+  --bg:#17131F;
+  --surface:#221C30;
+  --surface-2:#2A2339;
+  --surface-3:#332B45;
+  --border:rgba(200,180,255,.08);
+  --border-2:#3D3452;
+  --text:#F1ECFF;
+  --text-muted:#B3A9CC;
+  --text-dim:#8A80A3;
+  --accent:#A88BFF;
+  --accent-2:#C2ABFF;
+  --accent-soft:rgba(168,139,255,.16);
+  --clay:0 14px 28px -14px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.07), inset 0 -3px 0 rgba(0,0,0,.18);
+  --clay-hundido:inset 0 2px 5px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.04);
+  --clay-boton:0 8px 18px -8px rgba(0,0,0,.8), inset 0 2px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(20,0,60,.3);
+  --p-lila:#352A55;   --p-lila-t:#D9CCFF;   --p-lila-i:#A88BFF;
+  --p-rosa:#4A2632;   --p-rosa-t:#FFC2CC;   --p-rosa-i:#FF7F95;
+  --p-miel:#45381C;   --p-miel-t:#FFE2A0;   --p-miel-i:#F5C04E;
+  --p-cielo:#1F3352;  --p-cielo-t:#C5DCFF;  --p-cielo-i:#6EA3FF;
+  --p-menta:#1D3D31;  --p-menta-t:#B8F0D6;  --p-menta-i:#45CF9A;
+}
+body{font-family:'Nunito',system-ui,-apple-system,sans-serif; background:var(--bg);
+  padding-bottom:calc(168px + env(safe-area-inset-bottom));}
+h1,h2,h3,.display{font-family:'Nunito',system-ui,sans-serif; letter-spacing:-0.015em; font-weight:800;}
+
+/* arriba: la fecha y los dos botones, sin ruido */
+.topbar{background:var(--bg); padding-top:18px;}
+.topbar .greet{text-transform:none; letter-spacing:0; font-weight:700; font-size:13.5px; color:var(--text-muted);}
+.topbar h1{font-size:25px; font-weight:900;}
+body[data-vista="hoy"] .topbar h1{display:none;}
+.sync,.tema{border:none; background:var(--surface); box-shadow:var(--clay);}
+.tema{width:34px; height:34px;}
+
+/* lo que es tarjeta, es de plastilina */
+.card,.empty-card,.item,.saldo-card,.pleg-head,.pleg-lista .pleg,.client-card,.nexxa-card,.gym-card,
+.subject-row,.insight,.summary-box,.cycle-hero,.plan-box,.choque-box,.reminder-row,.module-row{
+  border:none !important; border-radius:var(--radius); box-shadow:var(--clay); background:var(--surface);}
+.pleg-lista .pleg .pleg-head{box-shadow:none; background:none;}
+.card,.item{border-left:none;}
+.empty-card{background:var(--surface-2); box-shadow:var(--clay-hundido); color:var(--text-muted); font-weight:600;}
+.item,.card,.pleg-head,.saldo-card,.opcion-agregar,.bolsillo,.ficha,.chip,.btn,.small-btn,.subtab,.navbtn,.fab{
+  transition:transform .14s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, background .2s;}
+.item:active,.card:active,.pleg-head:active,.saldo-card:active,.opcion-agregar:active,.bolsillo:active,.chip:active,.btn:active,.small-btn:active{transform:scale(.96);}
+.rotulo,.section-title{font-size:15px; font-weight:800; color:var(--text);}
+.rotulo span:first-child{font-size:15px; font-weight:800; color:var(--text);}
+.rotulo span:last-child:not(:first-child){font-weight:700;}
+
+/* lo que vence: la lista va en su propia tarjeta */
+.vence{background:var(--surface); border-radius:var(--radius); box-shadow:var(--clay); padding:4px 14px; margin:4px 0 8px;}
+.vence-fila .punto{width:10px; height:10px; box-shadow:0 0 0 4px color-mix(in srgb, currentColor 0%, transparent);}
+.vence-fila .cuando{background:var(--surface-2); padding:3px 9px; border-radius:999px; font-weight:800;}
+
+/* la tira del dia y lo sin hora: filas esponjosas */
+.bloque{background:var(--surface); border-radius:var(--radius-sm); box-shadow:var(--clay); padding:12px 12px; margin-bottom:8px;}
+.bloque .raya{width:5px;}
+.suelto{background:var(--surface); border:none; border-radius:var(--radius-sm); box-shadow:var(--clay); padding:12px; margin-bottom:8px;}
+.suelto .punto{width:10px; height:10px;}
+.hueco{padding-left:12px;}
+
+/* el visto: grande, redondo, y salta cuando lo marca */
+.status-btn{border-width:2.5px; background:var(--surface-2); box-shadow:var(--clay-hundido);}
+.status-btn.hecho{background:linear-gradient(180deg,#4FD3A0,#22A877); border-color:transparent; box-shadow:var(--clay-boton); animation:salta .38s cubic-bezier(.3,1.8,.5,1);}
+@keyframes salta{0%{transform:scale(.6);} 60%{transform:scale(1.18);} 100%{transform:scale(1);}}
+
+/* botones */
+.btn{border-radius:999px; padding:11px 20px; font-weight:800;}
+.btn-primary,.addbar button,.contar-btn,button.primario{background:linear-gradient(180deg,var(--accent-2),var(--accent)); color:#fff; box-shadow:var(--clay-boton); border:none;}
+.small-btn{border-radius:999px; background:var(--surface-2); box-shadow:var(--clay); font-weight:700;}
+.chip{border:none; background:var(--surface); box-shadow:var(--clay); font-weight:700; padding:7px 13px;}
+.chip.active{background:var(--chip-color-soft, var(--accent-soft)); box-shadow:var(--clay-hundido);}
+
+/* pestanas de arriba: una barra hundida con la activa inflada */
+.subtabs{border:none; background:var(--surface-2); box-shadow:var(--clay-hundido); border-radius:999px; padding:5px;}
+.subtab{border-radius:999px; font-weight:800; color:var(--text-muted);}
+.subtab.active{background:linear-gradient(180deg,var(--accent-2),var(--accent)); box-shadow:var(--clay-boton);}
+.subtabs-wrap::after,.subtabs-wrap::before{border-radius:999px;}
+.cal-modo{border-radius:999px; font-weight:800; background:var(--surface); box-shadow:var(--clay);}
+.cal-modo.activa{background:linear-gradient(180deg,var(--accent-2),var(--accent)); box-shadow:var(--clay-boton);}
+
+/* la plata */
+.saldo-card{border-left:none;}
+.saldo-num{font-weight:900;}
+.bolsillo{border-radius:16px; background:var(--surface-2); box-shadow:var(--clay-hundido);}
+
+/* la hoja que sube */
+.overlay{background:rgba(40,25,80,.4);}
+.sheet{border-top:none; border-radius:30px 30px 0 0; background:var(--surface);}
+.sheet h3{font-size:21px; font-weight:900;}
+.sheet-handle{width:44px; height:5px; background:var(--border-2);}
+.field label{text-transform:none; letter-spacing:0; font-size:13px; font-weight:800; color:var(--text-muted);}
+.field input[type=text],.field input[type=number],.field input[type=date],.field input[type=time],.field select,.field textarea,.addbar input{
+  border:none; border-radius:16px; background:var(--surface-2); box-shadow:var(--clay-hundido);}
+.opcion-agregar{border:none; border-radius:var(--radius-sm); background:var(--surface); box-shadow:var(--clay);}
+.opcion-agregar .que{font-weight:800;}
+.toast,.aviso-version{border-radius:999px;}
+
+/* abajo: una pastilla flotante, como en la imagen */
+.bottomnav{left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto;
+  border:none; border-radius:28px; padding:8px 6px; background:color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow:0 16px 34px -14px rgba(80,50,160,.5), inset 0 2px 0 rgba(255,255,255,.8);}
+html[data-tema="oscuro"] .bottomnav{box-shadow:0 16px 34px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06);}
+.navbtn{border-radius:20px; padding:7px 4px; font-weight:800; font-size:10.5px;}
+.navbtn.active{color:var(--accent); background:var(--accent-soft);}
+.navbtn.active svg{transform:translateY(-1px) scale(1.08);}
+.navbtn:active{transform:scale(.9);}
+.navbtn .badge{box-shadow:0 0 0 2px var(--surface);}
+.fab{width:58px; height:58px; right:18px; bottom:calc(92px + env(safe-area-inset-bottom)); border-radius:22px; font-size:30px; font-weight:400;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent)); box-shadow:0 14px 24px -10px rgba(110,70,230,.8), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(40,10,120,.2);}
+.fab:active{transform:scale(.88) rotate(90deg);}
+
+/* ---------- la portada nueva de Hoy ---------- */
+.hero{position:relative; overflow:hidden; border-radius:28px; padding:20px 18px 18px; margin:2px 0 14px;
+  background:linear-gradient(135deg,#B8A2FF 0%,#9C80FA 55%,#8B6CF6 100%); color:#fff;
+  box-shadow:0 18px 34px -16px rgba(110,70,230,.75), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(40,10,120,.15);}
+html[data-tema="oscuro"] .hero{background:linear-gradient(135deg,#5B44B0 0%,#4A3797 60%,#3E2E82 100%);}
+.hero::before,.hero::after{content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.14);}
+.hero::before{width:170px; height:170px; right:-50px; top:-60px;}
+.hero::after{width:90px; height:90px; right:70px; bottom:-45px; background:rgba(255,255,255,.09);}
+.hero-dibujo{position:absolute; right:12px; top:12px; width:66px; height:66px; z-index:1;
+  filter:drop-shadow(0 8px 10px rgba(50,20,120,.35)); animation:flota 4s ease-in-out infinite;}
+.hero-dibujo svg{width:100%; height:100%; display:block;}
+@keyframes flota{0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-6px) rotate(4deg);}}
+.hero-hola{position:relative; z-index:1; font-family:'Nunito',sans-serif; font-size:25px; font-weight:900; line-height:1.15; margin:0 80px 6px 0;}
+.hero-dice{position:relative; z-index:1; font-size:14.5px; font-weight:600; opacity:.92; margin-right:80px; line-height:1.4;}
+.hero-btn{position:relative; z-index:1; margin-top:14px; display:inline-flex; align-items:center; gap:7px; border:none; border-radius:999px;
+  padding:10px 18px; background:#fff; color:#6A47E8; font:inherit; font-weight:800; font-size:14px; cursor:pointer;
+  box-shadow:0 8px 16px -8px rgba(40,10,120,.6), inset 0 -3px 0 rgba(110,70,230,.12);}
+html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
+.hero-btn:active{transform:scale(.94);}
+
+.fichas{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;}
+.ficha{position:relative; text-align:left; border:none; border-radius:24px; padding:14px 14px 13px; font:inherit; cursor:pointer;
+  background:var(--f-bg); color:var(--f-t); box-shadow:var(--clay);}
+.ficha:active{transform:scale(.95);}
+.ficha .ico{width:38px; height:38px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:10px;
+  background:var(--f-i); box-shadow:0 6px 12px -6px var(--f-i), inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.12);}
+.ficha .ico svg{width:20px; height:20px; color:#fff;}
+.ficha .et{display:block; font-size:12.5px; font-weight:700; opacity:.85;}
+.ficha .num{display:block; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.15; margin-top:1px; font-variant-numeric:tabular-nums;}
+.ficha .sub{display:block; font-size:11.5px; font-weight:700; opacity:.75; margin-top:2px;}
+.ficha.lila{--f-bg:var(--p-lila); --f-t:var(--p-lila-t); --f-i:var(--p-lila-i);}
+.ficha.rosa{--f-bg:var(--p-rosa); --f-t:var(--p-rosa-t); --f-i:var(--p-rosa-i);}
+.ficha.miel{--f-bg:var(--p-miel); --f-t:var(--p-miel-t); --f-i:var(--p-miel-i);}
+.ficha.cielo{--f-bg:var(--p-cielo); --f-t:var(--p-cielo-t); --f-i:var(--p-cielo-i);}
+.ficha.menta{--f-bg:var(--p-menta); --f-t:var(--p-menta-t); --f-i:var(--p-menta-i);}
+
+/* los botones rapidos: anotar sin pasar por el menu del + */
+.rapidos{display:flex; gap:9px; overflow-x:auto; scrollbar-width:none; margin:0 -18px 4px; padding:2px 18px 12px;}
+.rapidos::-webkit-scrollbar{display:none;}
+.rapido{flex:none; display:inline-flex; align-items:center; gap:7px; border:none; border-radius:999px; padding:9px 15px 9px 10px;
+  background:var(--surface); color:var(--text); font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:var(--clay);}
+.rapido .bola{width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--f-bg); color:var(--f-t);}
+.rapido:active{transform:scale(.92);}
+
+/* lo que vence se toca, y de a tres */
+.vence-fila{cursor:pointer;}
+.vence-fila .status-btn.chico{width:24px; height:24px; margin:0;}
+.vence-fila .cuando.tarde{background:var(--urgent-soft); color:var(--urgent);}
+.de-mas{display:none !important;}
+.ver-mas{display:block; width:100%; margin:2px 0 4px; padding:9px; border:none; border-radius:999px; background:var(--surface-2);
+  color:var(--accent); font:inherit; font-size:13px; font-weight:800; cursor:pointer;}
+.ver-mas:active{transform:scale(.97);}
+/* lo que se abre y se cierra: una tarjeta con su flecha */
+.plegable{margin-top:22px; background:var(--surface); border-radius:var(--radius); box-shadow:var(--clay);}
+.plegable summary{list-style:none; cursor:pointer; padding:15px 16px; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:space-between;}
+.plegable summary::-webkit-details-marker{display:none;}
+.plegable summary::after{content:'›'; font-size:20px; color:var(--text-dim); transition:transform .18s;}
+.plegable[open] summary::after{transform:rotate(90deg);}
+.plegable-cuerpo{padding:0 14px 14px;}
+.plegable-cuerpo .card,.plegable-cuerpo .subject-row{box-shadow:none !important; background:var(--surface-2);}
+@media (prefers-reduced-motion: reduce){
+  .hero-dibujo,.status-btn.hecho{animation:none;}
+}
 </style>
 </head>
-<body>
+<body data-vista="hoy">
 <div class="app">
 
   <div class="topbar">
@@ -819,6 +1027,7 @@ html[data-tema="oscuro"] .cal-cell.selected .dots span{background:rgba(16,18,24,
 
   <!-- ===== HOY ===== -->
   <div class="view active" id="view-hoy">
+    <div id="hoyPortada"></div>
     <div id="hoyManana"></div>
     <div id="hoyUrgent"></div>
     <div id="hoyClasses"></div>
@@ -845,12 +1054,10 @@ html[data-tema="oscuro"] .cal-cell.selected .dots span{background:rgba(16,18,24,
     <div class="cal-semana" id="calSemana" hidden></div>
     <div class="cal-daylist" id="calDayList"></div>
     <div id="choquesSemana"></div>
-    <div class="section-title" style="margin-top:28px;">
+    <div class="section-title" id="turnosTitulo" style="margin-top:28px;">
       <span>Turnos</span>
     </div>
     <div id="turnosBody"></div>
-    <div class="section-title" style="margin-top:28px;">Lo que se repite</div>
-    <div id="sub-rutinas"></div>
   </div>
 
   <!-- ===== PENDIENTES ===== -->
@@ -884,20 +1091,32 @@ html[data-tema="oscuro"] .cal-cell.selected .dots span{background:rgba(16,18,24,
 
   <!-- ===== YO ===== -->
   <div class="view" id="view-yo">
+    <!-- dic 2026: arriba lo de todos los dias; lo que se configura una vez,
+         guardado en Ajustes, cerrado -->
     <div class="section-title">Tu semana</div>
     <div id="resumenBox"></div>
     <div class="section-title">Ciclo</div>
     <div id="cycleBox"></div>
-    <div class="section-title">Tu tiempo esta semana</div>
-    <div class="card" id="timeSummary"></div>
-    <div class="section-title">Patrones</div>
-    <div id="insights"></div>
-    <div class="section-title" style="margin-top:28px;">Avisos</div>
-    <div id="avisosBox"></div>
-    <div class="section-title" style="margin-top:28px;">Tus notas</div>
+    <div class="section-title">Tus notas</div>
     <div id="sub-personal"></div>
-    <div class="section-title" style="margin-top:28px;">Copia de seguridad</div>
-    <div id="respaldoBox"></div>
+    <details class="plegable" data-pleg="yo-tiempo">
+      <summary>Tu tiempo y patrones</summary>
+      <div class="plegable-cuerpo">
+        <div class="card" id="timeSummary"></div>
+        <div id="insights"></div>
+      </div>
+    </details>
+    <details class="plegable" data-pleg="yo-ajustes">
+      <summary>Ajustes</summary>
+      <div class="plegable-cuerpo">
+        <div class="section-title" style="margin-top:4px;">Lo que se repite</div>
+        <div id="sub-rutinas"></div>
+        <div class="section-title">Avisos</div>
+        <div id="avisosBox"></div>
+        <div class="section-title">Copia de seguridad</div>
+        <div id="respaldoBox"></div>
+      </div>
+    </details>
   </div>
 
   <button class="fab" id="fabAdd">+</button>
@@ -1343,17 +1562,24 @@ function syncSourceFromEvent(e){
 ============================================================ */
 const views = ['hoy','calendario','pendientes','plata','yo'];
 /* Cada subpestaña sabe en qué sección vive, porque Gestión desapareció (D137). */
-const SUB_VIEW = { listas:'pendientes', materias:'pendientes', marca:'pendientes', nexxa:'pendientes', trabajo:'pendientes', gym:'pendientes', finanzas:'plata', personal:'yo', rutinas:'calendario' };
+const SUB_VIEW = { listas:'pendientes', materias:'pendientes', marca:'pendientes', nexxa:'pendientes', trabajo:'pendientes', gym:'pendientes', finanzas:'plata', personal:'yo', rutinas:'yo' };
 function showView(v){
   views.forEach(x=>{ document.getElementById('view-'+x).classList.toggle('active', x===v); });
   document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   document.getElementById('fabAdd').style.display = 'flex';
+  document.body.dataset.vista = v;
   recordarDonde(v);
   renderAll();
   /* la barra recien se puede medir cuando su seccion esta a la vista */
   document.querySelectorAll('#view-'+v+' .subtabs').forEach(marcarBordes);
 }
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+/* los plegables recuerdan si los dejo abiertos */
+document.querySelectorAll('details.plegable[data-pleg]').forEach(d=>{
+  if(lsGet('pleg:'+d.dataset.pleg)==='1') d.open = true;
+  d.addEventListener('toggle', ()=>lsSet('pleg:'+d.dataset.pleg, d.open ? '1' : '0'));
+});
+
 
 /* Salir a contestar un mensaje y volver no es empezar de cero: el telefono
    cierra la app cuando le hace falta memoria, y al reabrirla caia en Hoy.
@@ -1423,7 +1649,7 @@ document.querySelectorAll('.subtabs').forEach(barra=>{
 ============================================================ */
 function renderHeader(){
   const now = new Date();
-  document.getElementById('greetLabel').textContent = DOW[now.getDay()].toUpperCase() + ' · ' + now.getDate() + ' ' + MONTHS[now.getMonth()].toUpperCase();
+  document.getElementById('greetLabel').textContent = DOW[now.getDay()] + ' ' + now.getDate() + ' de ' + MONTHS[now.getMonth()].toLowerCase();
   const h = now.getHours();
   document.getElementById('dateLabel').textContent = h<12 ? 'Buenos días, Sharon' : h<19 ? 'Buenas tardes, Sharon' : 'Buenas noches, Sharon';
   const urgentesListas = (DATA.pendientes||[]).filter(p=>!p.hecho && p.urgencia==='urgente').length;
@@ -1476,7 +1702,7 @@ function bindItemClicks(){
       saveData(); renderAll();
     };
   });
-  document.querySelectorAll('.item[data-id], .bloque[data-id], .gc-ev[data-id]').forEach(it=>{
+  document.querySelectorAll('.item[data-id], .bloque[data-id], .gc-ev[data-id], #hoyUpcoming .suelto[data-id]').forEach(it=>{
     /* bindItemClicks corre en cada render y recorre todo el documento: sin esto,
        un item de otra seccion terminaba con el mismo clic colgado dos veces */
     if(it.dataset.enganchado) return;
@@ -1519,6 +1745,137 @@ function openLinkedSource(type, id){
 /* ============================================================
    RENDER: HOY
 ============================================================ */
+/* ---- la portada (dic 2026): saludo, cuatro fichas y los botones rapidos ----
+   Lo que pidio Sharon al ver una referencia: que al abrir se vea de un golpe
+   como va el dia y que anotar sea un toque, sin pasar por el menu del +. */
+/* Lo que vence se toca (dic 2026): el circulo lo da por hecho y el resto de
+   la fila lo abre. Antes era una lista que solo se miraba, y lo atrasado,
+   que es lo que mas necesita resolverse, no tenia por donde agarrarlo. */
+/* De a tres (dic 2026): una lista larga se ve como un muro y da pereza.
+   Se muestran las primeras y el resto queda detras de "Ver N más". */
+const VISTOS_ABIERTOS = new Set();
+function deATres(caja, selector, clave, n){
+  if(!caja) return;
+  n = n || 3;
+  const filas = [...caja.querySelectorAll(selector)];
+  caja.querySelectorAll(':scope > .ver-mas').forEach(b=>b.remove());
+  if(filas.length <= n || VISTOS_ABIERTOS.has(clave)) return;
+  filas.slice(n).forEach(f=>f.classList.add('de-mas'));
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ver-mas';
+  b.textContent = 'Ver ' + (filas.length - n) + ' más';
+  b.onclick = ()=>{ VISTOS_ABIERTOS.add(clave); filas.forEach(f=>f.classList.remove('de-mas')); b.remove(); };
+  filas[filas.length-1].after(b);
+}
+function engancharVence(caja){
+  if(!caja) return;
+  const mas = caja.querySelector('[data-vermas]');
+  if(mas) mas.onclick = ()=>{ caja.querySelectorAll('.de-mas').forEach(f=>f.classList.remove('de-mas')); mas.remove(); };
+  caja.querySelectorAll('.vence-fila[data-vk]').forEach(f=>{
+    const k = f.dataset.vk, id = f.dataset.vid;
+    const b = f.querySelector('[data-vmarcar]');
+    if(b) b.onclick = (ev)=>{
+      ev.stopPropagation();
+      b.classList.add('hecho');
+      setTimeout(()=>{
+        if(k==='ev'){
+          const e = DATA.events.find(x=>x.id===id); if(!e) return;
+          e.status = 'hecho';
+          if(!e.actualMin && e.start && e.end){ const dur = finEnMinutos(e.start, e.end) - minutosDe(e.start); if(dur > 0) e.actualMin = dur; }
+          syncSourceFromEvent(e);
+        } else if(k==='tarea'){
+          const a = (DATA.academicTasks||[]).find(x=>x.id===id); if(!a) return;
+          a.done = true; setLinkedEventStatus('academicTask', a.id, 'hecho');
+        } else if(k==='pend'){
+          const p = (DATA.pendientes||[]).find(x=>x.id===id); if(!p) return;
+          if(p.fecha){ marcarPendienteHecho(p); return; }
+          p.hecho = true;
+        }
+        saveData(); renderAll();
+      }, 260);
+    };
+    f.onclick = ()=>{
+      if(k==='ev'){ const e = DATA.events.find(x=>x.id===id); if(e) (e.linkedType ? openLinkedSource(e.linkedType, e.linkedId) : openEventModal(e)); }
+      else if(k==='tarea') goToSubtab('materias');
+      else if(k==='pend'){ const p = (DATA.pendientes||[]).find(x=>x.id===id); if(p) openPendienteModal(p); }
+      else if(k==='sus'){ const x = (DATA.suscripciones||[]).find(y=>y.id===id); if(x) openSuscripcionModal(x); }
+      else if(k==='deuda'){ const d = (DATA.deudas||[]).find(y=>y.id===id); if(d) openDeudaModal(d); }
+    };
+  });
+}
+function renderPortada(t, vencen){
+  const caja = document.getElementById('hoyPortada');
+  if(!caja) return;
+  const h = new Date().getHours();
+  const hola = h<12 ? 'Buenos días, Sharon' : h<19 ? 'Buenas tardes, Sharon' : 'Buenas noches, Sharon';
+  /* iconos dibujados, no emojis: en la interfaz no van (D119) */
+  const dibujo = (h>=6 && h<19)
+    ? '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#FFD66B"/><circle cx="32" cy="32" r="14" fill="none" stroke="#FFF3C4" stroke-width="3" opacity=".6"/><g stroke="#FFE08A" stroke-width="4" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2"/></g></svg>'
+    : '<svg viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#FFE08A"/><circle cx="20" cy="18" r="2.2" fill="#fff" opacity=".8"/><circle cx="12" cy="34" r="1.6" fill="#fff" opacity=".7"/><circle cx="50" cy="14" r="1.8" fill="#fff" opacity=".7"/></svg>';
+  const evHoy = DATA.events.filter(e=>e.date===t && !esMovimientoDePlata(e));
+  const hechas = evHoy.filter(e=>e.status==='hecho').length
+    + (DATA.pendientes||[]).filter(p=>p.hecho && p.fecha===t).length;
+  /* lo de hoy que no es un evento (un cobro, una entrega) tambien es por hacer */
+  const porHacer = evHoy.filter(e=>e.status!=='hecho').length + pendientesConFecha(t).length
+    + vencen.filter(v=>!v.ev && /^Hoy/.test(v.cuando)).length;
+  const atrasados = vencen.filter(v=>v.tarde).length;
+  const total = hechas + porHacer;
+  const dice = !total ? 'Hoy no tienes nada anotado. Cuéntame qué vas haciendo.'
+    : !porHacer ? '¡Terminaste todo lo de hoy! 🎉'
+    : hechas ? `Llevas ${hechas} de ${total}. Vas bien.`
+    : `Hoy tienes ${porHacer} ${porHacer===1?'cosa':'cosas'} por hacer.`;
+  /* la plata no va aqui: no se ve a primera vista (D14), y el telefono lo presta (D13) */
+  const manana = vencen.filter(v=>v.cuando==='Mañana').length;
+  const ico = {
+    hoy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    tarde:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg>',
+    manana:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    hecho:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z"/></svg>'
+  };
+  caja.innerHTML = `
+    <div class="hero">
+      <div class="hero-dibujo" aria-hidden="true">${dibujo}</div>
+      <div class="hero-hola">${hola}</div>
+      <div class="hero-dice">${esc(dice)}</div>
+    </div>
+    <div class="rapidos">
+      <button class="rapido" data-rapido="hice" style="--f-bg:var(--p-menta);--f-t:var(--p-menta-t)"><span class="bola">✓</span>Ya hice</button>
+      <button class="rapido" data-rapido="gaste" style="--f-bg:var(--p-rosa);--f-t:var(--p-rosa-t)"><span class="bola">−</span>Gasté</button>
+      <button class="rapido" data-rapido="entro" style="--f-bg:var(--p-miel);--f-t:var(--p-miel-t)"><span class="bola">+</span>Me entró</button>
+      <button class="rapido" data-rapido="cita" style="--f-bg:var(--p-cielo);--f-t:var(--p-cielo-t)"><span class="bola">◷</span>Una cita</button>
+      <button class="rapido" data-rapido="dormi" style="--f-bg:var(--p-lila);--f-t:var(--p-lila-t)"><span class="bola">☾</span>Dormí</button>
+    </div>
+    <div class="fichas">
+      <button class="ficha lila" data-ir="hoyList"><span class="ico">${ico.hoy}</span><span class="et">Por hacer hoy</span><span class="num">${porHacer}</span><span class="sub">${total ? hechas+' de '+total+' listas' : 'nada todavía'}</span></button>
+      <button class="ficha ${atrasados?'rosa':'menta'}" data-ir="pendientes"><span class="ico">${ico.tarde}</span><span class="et">Atrasado</span><span class="num">${atrasados}</span><span class="sub">${atrasados ? 'tócale para verlo' : 'vas al día'}</span></button>
+      <button class="ficha miel" data-ir="calendario"><span class="ico">${ico.manana}</span><span class="et">Mañana</span><span class="num">${manana}</span><span class="sub">${manana ? (manana===1?'cosa que vence':'cosas que vencen') : 'nada vence'}</span></button>
+      <button class="ficha cielo" data-ir="yo"><span class="ico">${ico.hecho}</span><span class="et">Hechas hoy</span><span class="num">${hechas}</span><span class="sub">${hechas ? '¡bien ahí!' : 'la primera cuenta'}</span></button>
+    </div>`;
+  const movNuevo = tipo=>({ id:null, _nuevo:true, cat:'finanzas', type:tipo, amount:'', moneda:'COP',
+    categoria:'Otros', persona:'', title:'', date:todayStr(), notes:'', status:'hecho' });
+  const hacer = {
+    /* la caja de escribir el dia vive aca ahora: antes eran cuatro puertas
+       para anotar en la misma pantalla, y quedan dos (los rapidos y el +) */
+    hice:()=>{
+      openSheet(`<h3>¿Qué hiciste hoy?</h3>${cajaContar(t)}
+        <button type="button" class="mas-campos" id="conHoras">Prefiero ponerle la hora</button>`);
+      engancharContar(sheet);
+      const txt = sheet.querySelector('.contar-txt'); if(txt) setTimeout(()=>txt.focus(), 120);
+      document.getElementById('conHoras').onclick = ()=>{ closeSheet(); openYaHiceModal(); };
+    },
+    gaste:()=>openMovimientoModal(movNuevo('gasto')),
+    entro:()=>openMovimientoModal(movNuevo('ingreso')),
+    cita:()=>openEventModal(),
+    dormi:()=>openSuenoModal()
+  };
+  caja.querySelectorAll('[data-rapido]').forEach(b=>b.onclick = ()=>hacer[b.dataset.rapido]());
+  caja.querySelectorAll('[data-ir]').forEach(b=>b.onclick = ()=>{
+    const a = b.dataset.ir;
+    if(a==='hoyList'){ document.getElementById('hoyClasses').scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+    showView(a);
+  });
+}
+
 function renderHoy(){
   const t = todayStr();
   const manana = fmtDate(addDays(new Date(),1));
@@ -1528,34 +1885,35 @@ function renderHoy(){
   const vencen = [];
   DATA.events.filter(e=>e.status!=='hecho' && e.date<=manana && !e.linkedType).forEach(e=>{
     if(e.start) return;                       // lo que tiene hora va en Tu día
+    if(e.date===t) return;                    // y lo de hoy sin hora, en Sin hora: salia dos veces
     vencen.push({ titulo:e.title, cuando:e.date<t?'Atrasado':e.date===t?'Hoy':'Mañana',
-      sub:CATS[e.cat]?CATS[e.cat].label:'', color:CATS[e.cat]?CATS[e.cat].color:'var(--text-dim)', tarde:e.date<t });
+      sub:CATS[e.cat]?CATS[e.cat].label:'', color:CATS[e.cat]?CATS[e.cat].color:'var(--text-dim)', tarde:e.date<t, ev:true, k:'ev', id:e.id });
   });
   DATA.events.filter(e=>e.status!=='hecho' && e.date<t && e.start).forEach(e=>{
     vencen.push({ titulo:e.title, cuando:'Atrasado', sub:niceDateShort(e.date),
-      color:CATS[e.cat]?CATS[e.cat].color:'var(--text-dim)', tarde:true });
+      color:CATS[e.cat]?CATS[e.cat].color:'var(--text-dim)', tarde:true, ev:true, k:'ev', id:e.id });
   });
   /* las mismas que disparan el aviso del dia antes, para que no se contradigan */
   (DATA.academicTasks||[]).forEach(a=>{
     if(a.done || !a.date || a.date > manana) return;
     vencen.push({ titulo:a.name, cuando:a.date<t?'Atrasada':a.date===t?'Hoy':'Mañana',
-      sub:a.subject||'Universidad', color:'var(--c-uni)', tarde:a.date<t });
+      sub:a.subject||'Universidad', color:'var(--c-uni)', tarde:a.date<t, k:'tarea', id:a.id });
   });
   /* pendientes de las listas con dia: los atrasados, y los de hoy o mañana sin hora */
   (DATA.pendientes||[]).forEach(p=>{
     if(p.hecho || !p.fecha || p.fecha > manana) return;
     if(p.fecha===t) return;                       // los de hoy van en Tu día o en Sin hora
     vencen.push({ titulo:p.titulo, cuando:p.fecha<t?'Atrasado':p.fecha===t?'Hoy':'Mañana',
-      sub:'', color:colorDeLista(p), tarde:p.fecha<t });
+      sub:'', color:colorDeLista(p), tarde:p.fecha<t, k:'pend', id:p.id });
   });
   (DATA.suscripciones||[]).forEach(x=>{
     const prox = proximoCobro(x);
     if(prox && (prox===t || prox===manana)) vencen.push({ titulo:x.nombre, cuando:prox===t?'Hoy':'Mañana',
-      sub:montoConMoneda(x.monto,x.moneda,x.montoCOP), color:'var(--c-dinero)', tarde:false });
+      sub:montoConMoneda(x.monto,x.moneda,x.montoCOP), color:'var(--c-dinero)', tarde:false, k:'sus', id:x.id });
   });
   (DATA.deudas||[]).forEach(d=>{
     if(d.fecha && (d.fecha===t || d.fecha===manana)) vencen.push({ titulo:d.nombre, cuando:d.fecha===t?'Hoy':'Mañana',
-      sub:money(saldoDeuda(d)), color:'var(--urgent)', tarde:false });
+      sub:money(saldoDeuda(d)), color:'var(--urgent)', tarde:false, k:'deuda', id:d.id });
   });
 
   /* si volvio del descanso y las materias siguen siendo las de antes, se lo
@@ -1569,13 +1927,18 @@ function renderHoy(){
 
   document.getElementById('hoyUrgent').innerHTML = preguntaU + (vencen.length ? `
     <div class="vence">
-      ${vencen.map(v=>`
-        <div class="vence-fila">
-          <span class="punto" style="background:${v.tarde?'var(--urgent)':'var(--ambar)'};"></span>
+      ${vencen.map((v,i)=>`
+        <div class="vence-fila${i>=3?' de-mas':''}" data-vk="${v.k}" data-vid="${esc(v.id)}">
+          ${(v.k==='ev'||v.k==='tarea'||v.k==='pend')
+            ? `<button class="status-btn chico" data-vmarcar aria-label="Marcar como hecho"></button>`
+            : `<span class="punto" style="background:${v.tarde?'var(--urgent)':'var(--ambar)'};"></span>`}
           <span class="que">${esc(v.titulo)}</span>
-          <span class="cuando">${esc(v.cuando)}</span>
+          <span class="cuando${v.tarde?' tarde':''}">${esc(v.cuando)}</span>
         </div>`).join('')}
+      ${vencen.length>3 ? `<button class="ver-mas" data-vermas>Ver ${vencen.length-3} más</button>` : ''}
     </div>` : '');
+  engancharVence(document.getElementById('hoyUrgent'));
+  renderPortada(t, vencen);
   const volvisteU = document.getElementById('volvisteU');
   if(volvisteU) volvisteU.onclick = ()=>goToSubtab('materias');
 
@@ -1584,7 +1947,7 @@ function renderHoy(){
   const lista = document.getElementById('hoyList');
   lista.innerHTML = resumen.bloques.length
     ? tiraDelDia(t, { sugerir:true, rapido:true })
-    : `<div class="empty-card">Hoy no tienes nada con hora. Toca + para agregar algo.</div>`;
+    : `<div class="empty-card">Nada con hora hoy.</div>`;
   engancharTira(lista);
 
   document.getElementById('hoyClasses').innerHTML = resumen.bloques.length
@@ -1595,11 +1958,8 @@ function renderHoy(){
   const cajaHoy = document.getElementById('hoyContar');
   /* se pinta una sola vez: si se repintara en cada render, le borraria a
      medias lo que esta escribiendo */
-  if(cajaHoy && !cajaHoy.querySelector('.contar-txt')){
-    cajaHoy.innerHTML = `<div class="rotulo" style="margin-top:22px;"><span>Cuéntame tu día</span></div>`
-      + cajaContar(t);
-    engancharContar(cajaHoy);
-  }
+  /* la caja se fue al boton "Ya hice" (dic 2026): en Hoy eran cuatro maneras de anotar */
+  if(cajaHoy) cajaHoy.innerHTML = '';
 
   /* ---- 3 · lo flexible de hoy: sin hora ---- */
   /* Lo sin hora, lo que falta y lo que ya hizo. Antes lo hecho sin hora no se
@@ -1615,8 +1975,8 @@ function renderHoy(){
     <div class="rotulo" style="margin-top:22px;"><span>Sin hora</span></div>
     ${pendHoy.map(sueltoPendiente).join('')}
     ${sueltos.map(e=>`
-      <div class="suelto${e.status==='hecho'?' listo':''}" data-id="${e.id}" data-sel-tipo="evento" data-sel-id="${e.id}">
-        <span class="punto" style="background:${CATS[e.cat]?CATS[e.cat].color:'var(--text-dim)'};"></span>
+      <div class="suelto${e.status==='hecho'?' listo':''}" data-id="${e.id}" data-sel-tipo="evento" data-sel-id="${e.id}" style="cursor:pointer;">
+        <button class="status-btn chico${e.status==='hecho'?' hecho':''}" data-action="cyclestatus" data-id="${e.id}" aria-label="Marcar hecho"></button>
         <span class="que">${esc(e.title)}</span>
       </div>`).join('')}
     ${urgentes.map(p=>{
@@ -1635,6 +1995,7 @@ function renderHoy(){
   bindItemClicks();
   bindPendClicks();
   engancharTira(flexBox);
+  deATres(flexBox, ':scope > .suelto', 'hoy-sinhora');
 }
 
 /* ============================================================
@@ -2727,7 +3088,7 @@ function openListaModal(lista){
 function renderRutinas(){
   const box = document.getElementById('sub-rutinas');
   const rs = [...DATA.routines].sort((a,b)=>Math.min(...a.days)-Math.min(...b.days));
-  box.innerHTML = `<div class="helptext" style="margin-top:0;">Lo que se repite cada semana: clases, Joel, gym, lo que sea. Tócalo para cambiarle días u horas — si rotas, esto se mueve contigo. Y dile qué tan firme es: de eso depende si un turno encima te sale en rojo o no.</div>
+  box.innerHTML = `
     ${rs.length ? rs.map(r=>`
       <div class="subject-row rutina-row" data-id="${r.id}" data-sel-tipo="rutina" data-sel-id="${r.id}" style="border-left-color:${catDe(r.cat).color}; cursor:pointer;">
         <div class="info">
@@ -3048,7 +3409,7 @@ function renderMarca(){
     <div class="pend idea-row" data-id="${i.id}" data-sel-tipo="idea" data-sel-id="${i.id}" style="border-left-color:var(--c-marca); cursor:pointer;">
       <div class="txt">${esc(i.texto)}</div>
       <span class="urg" data-estado="${i.estado}" data-cambiar="${i.id}">${esc(ESTADOS_IDEA[i.estado]||'Idea')}</span>
-    </div>`).join('') + `<div class="helptext">Tócale a la etiqueta para moverla de idea a grabando a lista. Tócale al texto para programarla.</div>` : ''));
+    </div>`).join('') + `` : ''));
 
   /* ---- en proceso: grabado, en edicion, programado ---- */
   const enProceso = M.publicaciones.filter(p=>['Grabado','En edición','Programado'].includes(etapaDe(p)))
@@ -3393,7 +3754,7 @@ function renderMaterias(){
           </div>`).join('')}
       </div>`;
     });
-    matHtml += `<div class="helptext">Tócale a una materia para poner sus cortes, sus notas y sus fallas. Cada materia tiene los porcentajes que tenga: no se asume ninguno.</div>`;
+    matHtml += ``;
   } else {
     matHtml += `<div class="empty-card">Sin materias cargadas.<br><br>Si estás cerrando el bimestre y solo quieres guardar las notas, tócale a <b>Poner definitivas</b>: ahí las escribes con su nombre, sin horario ni porcentajes.</div>`;
   }
@@ -3581,7 +3942,7 @@ function openUniAjustes(){
   openSheet(`<h3>Universidad</h3>
     <div class="field"><label>Se pasa con</label><input type="number" id="f_pasa" step="0.1" inputmode="decimal" value="${cfg.pasaCon}"></div>
     <div class="field"><label>Máximo de fallas antes de perder</label><input type="number" id="f_maxf" inputmode="numeric" value="${cfg.maxFallas}"></div>
-    <div class="helptext">Algunas materias reprueban por inasistencia, así que Bitácora te lleva la cuenta.</div>
+    
     <div class="sheet-actions"><button class="btn btn-primary" id="saveUni">Guardar</button></div>`);
   document.getElementById('saveUni').onclick = ()=>{
     cfg.pasaCon = Number(document.getElementById('f_pasa').value) || 3;
@@ -3704,7 +4065,7 @@ function openCourseTaskModal(){
       <div class="field"><label>Fecha de la clase</label><input type="date" id="f_ctassigned" value="${todayStr()}"></div>
       <div class="field"><label>Fecha de entrega</label><input type="date" id="f_ctdue"></div>
     </div>
-    <div class="helptext">La fecha de entrega aparece automáticamente en tu calendario y en Hoy.</div>
+    
     <div class="sheet-actions"><button class="btn btn-primary" id="saveCTask">Guardar</button></div>`);
   document.getElementById('saveCTask').onclick = ()=>{
     const name = document.getElementById('f_ctname').value.trim();
@@ -3886,7 +4247,7 @@ function openClientModal(){
         <option value="conocido">Es un conocido</option>
         <option value="otro">De otro lado</option>
       </select>
-      <div class="helptext">De acá sale cuántos clientes te trajo la marca personal.</div>
+      
     </div>
     <div class="field"><label>Forma de pago</label>
       <select id="f_ptype">
@@ -4022,7 +4383,7 @@ function renderGym(){
 
   const hist = [...g.sesiones].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,10);
 
-  box.innerHTML = `<div class="helptext" style="margin-top:0;">Tus rutinas del gym: cada una con sus ejercicios y lo que levantas. No van pegadas a un día de la semana — haces la que te toque el día que vayas y la anotas acá.</div>
+  box.innerHTML = `
     ${g.rutinas.length ? cards : '<div class="empty-card">Todavía no tienes ninguna rutina. Dale al + y arma la primera.</div>'}
     ${g.sesiones.length ? `
       <div class="section-title" style="margin-top:28px;"><span>Cuándo fuiste</span><span class="count">${esteMes} ${esteMes===1?'vez':'veces'} este mes</span></div>
@@ -4724,7 +5085,7 @@ function openEventModal(existing, preset){
       <div class="field" id="personaField" style="display:${(e.type==='prestamo_dado'||e.type==='prestamo_recibido')?'block':'none'}"><label>¿Con quién?</label><input type="text" id="f_persona" value="${esc(e.persona)}" placeholder="Nombre"></div>
       <div class="field" id="categoriaField" style="display:${e.type==='gasto'?'block':'none'}"><label>¿De qué categoría?</label>
         <select id="f_categoria">${CATEGORIAS_GASTO.map(c=>`<option value="${esc(c)}" ${e.categoria===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
-        <div class="helptext">Tómate lo que haga falta para dejarlo bien clasificado: de esto sale el presupuesto.</div>
+        
       </div>
     </div>
     <div class="field"><label>Notas</label><textarea id="f_notes" placeholder="Opcional">${esc(e.notes)}</textarea></div>
@@ -5751,10 +6112,10 @@ function renderTurnos(){
   if(!caja) return;
   const hoy = todayStr();
   const proximos = DATA.turnos.filter(t=>t.fecha>=hoy).sort((a,b)=> a.fecha===b.fecha ? (a.entra||'').localeCompare(b.entra||'') : a.fecha.localeCompare(b.fecha));
-  if(!proximos.length){
-    caja.innerHTML = '<div class="empty-card">Sin turnos cargados. Tócale a + Turno apenas te avisen.</div>';
-    return;
-  }
+  /* sin turnos no hay seccion: el + ya ofrece agregar uno */
+  const titulo = document.getElementById('turnosTitulo');
+  if(titulo) titulo.hidden = !proximos.length;
+  if(!proximos.length){ caja.innerHTML = ''; return; }
   caja.innerHTML = proximos.map(t=>{
     const pago = (t.lugar==='asignar' && t.hotel) ? pagoDeTurno(t.fecha, t.hotel) : null;
     const todos = detectarChoques(t);
@@ -5773,6 +6134,7 @@ function renderTurnos(){
   caja.querySelectorAll('.turno-card').forEach(c=>{
     c.onclick = ()=> openTurnoModal(DATA.turnos.find(t=>t.id===c.dataset.turno));
   });
+  deATres(caja, '.turno-card', 'turnos');
 }
 
 /* Aviso de cruces de la semana, arriba del calendario (D25). */
@@ -5814,7 +6176,7 @@ function renderRespaldo(){
   const caja = document.getElementById('respaldoBox');
   if(!caja) return;
   caja.innerHTML = `<div class="card">
-    <div class="helptext" style="margin:0 0 10px;">Un archivo con todo lo que tienes anotado: ${pesoDe(DATA)} cosas. Guárdalo de vez en cuando, y sobre todo antes de andar cambiando cosas en dos aparatos.</div>
+    <div class="helptext" style="margin:0 0 10px;">${pesoDe(DATA)} cosas anotadas.</div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="respaldoBajar">Guardar una copia</button>
       <button class="small-btn" id="respaldoSubir">Restaurar de una copia</button>
@@ -5822,7 +6184,7 @@ function renderRespaldo(){
       <button class="small-btn" id="respaldoParcial">Traer solo deudas y cobros</button>
     </div>
     <input type="file" id="respaldoArchivo" accept="application/json,.json" hidden>
-    <div class="helptext" style="margin:10px 0 0;">El servidor guarda la versión de antes de cada guardado y la primera de cada día.</div>
+    
   </div>`;
   document.getElementById('respaldoBajar').onclick = ()=>{ avisar('Copia guardada: ' + bajarCopia()); };
   document.getElementById('respaldoServidor').onclick = async ()=>{
@@ -5969,14 +6331,7 @@ async function renderAvisos(){
   if(!caja) return;
 
   const explicacion = `
-    <div class="helptext" style="margin:0 0 10px;">Estos son todos los que existen. Los tres primeros llegan el día antes:</div>
-    <ol class="lista-avisos">
-      <li>Una entrega de la universidad que se acerca</li>
-      <li>Un pago o una cuota por vencer</li>
-      <li>Un hueco libre con un pendiente que cabe</li>
-      <li>Una clase, justo antes de empezar, y los exámenes del día</li>
-    </ol>
-    <div class="helptext">Nunca de recoger a Joel ni de entrar o salir de un turno. Nada entre las 11 de la noche y las 6 de la mañana, ni en noches de turno. Máximo 8 en un día.</div>`;
+    <div class="helptext" style="margin:0 0 10px;">Entregas, pagos, huecos libres y clases. Nunca de 11 pm a 6 am.</div>`;
 
   if(!soportaAvisos()){
     caja.innerHTML = `<div class="card">${explicacion}
@@ -6534,9 +6889,9 @@ function openMovimientoModalCon(pre, existente){
       <div class="helptext" style="margin:-8px 0 14px;">No suma ni resta en el mes: es la misma plata cambiando de lugar. Se baja de un lugar y se sube al otro.</div>` : ''}
       ${signo ? `<div class="field"><label>${signo>0 ? '¿A dónde entró?' : '¿De dónde sale?'}</label>
         <div class="chiprow envuelve" id="m_bols">${bolsillos().filter(b=>!esDeNexxa(b)).map(b=>chip(b.nombre, b.nombre, (e.bolsillo||bolsilloPorDefecto())===b.nombre, 'data-bol')).join('')}${chip(SIN_BOLSILLO, 'Sin tocar saldos', e.bolsillo===SIN_BOLSILLO, 'data-bol')}</div>
-        <div class="helptext">${existente ? 'Ya se movió cuando lo anotaste; si le cambias el monto, corrige el saldo a mano.' : e.type==='pago' ? 'Se descuenta de ahí el día que toques “Pagué”.' : signo>0 ? 'Se le suma a ese lugar al guardar.' : 'Se le resta a ese lugar al guardar.'}</div></div>
+        ${existente ? '<div class="helptext">Ya se movió cuando lo anotaste; si le cambias el monto, corrige el saldo a mano.</div>' : ''}</div>
       ${e.bolsillo && e.bolsillo!==SIN_BOLSILLO ? `<label class="field-check"><input type="checkbox" id="m_nexxa" ${e.deNexxa?'checked':''}>
-        <span>Esta plata es de Nexxa, no tuya<br><span class="helptext" style="margin:2px 0 0;">${signo>0 ? 'Entra a ' + esc(e.bolsillo) + ' pero no es tuya: sube la plata de Nexxa, no tu "Tengo ahora".' : 'Sale de ' + esc(e.bolsillo) + ' porque de ahí salió de verdad, pero no baja tu "Tengo ahora": era plata de los eventos.'}</span></span></label>
+        <span>Es plata de Nexxa</span></label>
       ${signo<0 && e.deNexxa ? `<div class="field"><label>¿De quién es el gasto?</label>
         <div class="chiprow envuelve" id="m_nexxaquien">${chip('evento','Del evento', !e.nexxaMio, 'data-quien')}${chip('mio','Mío · Nexxa me lo resta', !!e.nexxaMio, 'data-quien')}</div>
         <div class="helptext">${e.nexxaMio
@@ -8427,10 +8782,10 @@ function renderAll(){
   renderHeader();
   const active = views.find(v=>document.getElementById('view-'+v).classList.contains('active'));
   if(active==='hoy') renderHoy();
-  if(active==='calendario'){ renderCalendar(); renderChoquesSemana(); renderTurnos(); renderRutinas(); }
+  if(active==='calendario'){ renderCalendar(); renderChoquesSemana(); renderTurnos(); }
   if(active==='pendientes'){ renderTareasView(); renderMaterias(); renderMarca(); renderNexxaGestion(); renderTrabajo(); renderGym(); }
   if(active==='plata') renderPlata();
-  if(active==='yo'){ renderYo(); renderAvisos(); renderPersonalGestion(); renderRespaldo(); }
+  if(active==='yo'){ renderYo(); renderAvisos(); renderPersonalGestion(); renderRespaldo(); renderRutinas(); }
   pintarSeleccion();
 }
 
@@ -8447,7 +8802,7 @@ function renderAll(){
     const oscuro = document.documentElement.dataset.tema === 'oscuro';
     temaBtn.textContent = oscuro ? '☀' : '☾';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute('content', oscuro ? '#101218' : '#F5F5F7');
+    if(meta) meta.setAttribute('content', oscuro ? '#17131F' : '#EEE8FB');
   }
   pintarTema();
   temaBtn.onclick = ()=>{
