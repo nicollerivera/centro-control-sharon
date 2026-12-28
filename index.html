@@ -1194,7 +1194,8 @@ let DATA = {
   deudas: [],          // {id,nombre,sentido,monto,fecha,fechaHasta,aprox,nota,movs:[]}
   compromisosSembrados: false,
   platoSembrado: false,
-  sinClaude: false
+  sinClaude: false,
+  deudasAlDia27dic: false
 };
 let saveTimer=null;
 let dirty=false;        // hay cambios locales que todavía no subieron
@@ -6047,6 +6048,23 @@ function sembrarPlata(){
   if(!DATA.sinClaude){
     DATA.sinClaude = true;
     DATA.suscripciones = (DATA.suscripciones||[]).filter(x=>sinTildes(x.nombre||'').trim()!=='claude');
+  }
+  /* 27 dic 2026, lo que ella dijo: el celular ya quedo pago, y a Jerson le
+     debe 450.000. Los abonos de por medio no los anoto, asi que Jerson
+     arranca de cero en ese numero. Ninguno de los dos mueve saldos: esa plata
+     ya salio hace rato. Corre una sola vez; despues manda lo que ella edite. */
+  if(!DATA.deudasAlDia27dic){
+    DATA.deudasAlDia27dic = true;
+    const abierta = n => (DATA.deudas||[]).find(d=>!d.saldada && d.sentido!=='meDeben' && sinTildes(d.nombre||'').includes(n));
+    const cel = abierta('celular');
+    if(cel){
+      const resta = saldoDeuda(cel);
+      cel.movs = cel.movs || [];
+      if(resta) cel.movs.push({ id:uid(), sentido: resta>0?'abono':'suma', monto:Math.abs(resta), fecha:'2026-12-27', nota:'cierre', cierre:true });
+      cel.saldada = true; cel.saldadaFecha = '2026-12-27';
+    }
+    const jer = abierta('jerson');
+    if(jer){ jer.monto = 450000; jer.movs = []; jer.nota = 'desde cero el 27 dic: lo de antes no se anotó'; }
   }
   if(DATA.platoSembrado) return;
   DATA.platoSembrado = true;
