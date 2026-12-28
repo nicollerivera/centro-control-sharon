@@ -3952,20 +3952,51 @@ function openUniAjustes(){
 }
 
 /* Cerrar el bimestre guarda las notas y deja el tablero limpio para el que
-   viene, sin perder el promedio de la carrera (D100). */
+   viene, sin perder el promedio de la carrera (D100). Antes era un confirm
+   que le ponia la fecha del dia en que lo cerraba, y las notas se ponian en
+   otra pantalla: ahora es una sola hoja con las notas y el dia en que
+   termino de verdad (Sharon cerro el 2026-5 un mes despues de terminarlo). */
 function cerrarBimestre(){
-  if(!DATA.subjects.length){
-    if(confirm('Todavía no hay materias con nota.\n\n¿Las escribes ahora?')) openDefinitivasModal();
-    return;
-  }
-  const materias = DATA.subjects.map(s=>({ name:s.name, nota:estadoMateria(s).nota }));
-  const sinNota = materias.filter(m=>m.nota===null).length;
-  const aviso = sinNota ? `\n\n${sinNota} materia${sinNota>1?'s':''} sin nota quedarán sin contar.` : '';
-  if(!confirm(`¿Cerrar ${DATA.period||'este bimestre'} y guardar sus notas?${aviso}\n\nLas materias salen del tablero y sus notas pasan al promedio de la carrera.`)) return;
-  uniCfg().historial.push({ periodo: DATA.period || ('Bimestre ' + (uniCfg().historial.length+1)), materias: materias.filter(m=>m.nota!==null), cerrado: todayStr() });
-  DATA.subjects = [];
-  DATA.academicTasks = DATA.academicTasks.filter(t=>!t.done);
-  saveData(); renderAll();
+  const subs = [...DATA.subjects];
+  const extras = Math.max(5 - subs.length, 1);
+  const fila = (nombre, nota, id)=>`
+    <div class="field-row cerrar-fila" ${id ? `data-id="${id}"` : ''} style="align-items:flex-end;">
+      <div class="field" style="flex:2;">${id
+        ? `<label>${esc(nombre)}</label>`
+        : `<input type="text" data-nombre placeholder="Otra materia">`}</div>
+      <div class="field" style="flex:1;"><input type="number" data-nota step="0.1" min="0" max="5" inputmode="decimal"
+        value="${nota ?? ''}" placeholder="Nota" aria-label="Nota${id ? ' de ' + esc(nombre) : ''}"></div>
+    </div>`;
+  openSheet(`<h3>Cerrar ${esc(DATA.period || 'el período')}</h3>
+    <div class="field"><label>Terminó el</label><input type="date" id="c_fecha" value="${todayStr()}"></div>
+    <div class="field" style="margin-bottom:6px;"><label>Notas finales</label></div>
+    ${subs.map(x=>fila(x.name, x.definitiva ?? estadoMateria(x).nota, x.id)).join('')}
+    ${Array.from({length: extras}, ()=>fila('', null, null)).join('')}
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="c_volver">Volver</button>
+      <button class="btn btn-primary" id="c_cerrar">Cerrar período</button>
+    </div>`);
+  document.getElementById('c_volver').onclick = closeSheet;
+  document.getElementById('c_cerrar').onclick = ()=>{
+    const fecha = document.getElementById('c_fecha').value || todayStr();
+    const materias = [];
+    sheet.querySelectorAll('.cerrar-fila').forEach(row=>{
+      const v = row.querySelector('[data-nota]').value;
+      const nota = v==='' ? null : Number(String(v).replace(',', '.'));
+      const id = row.dataset.id;
+      const nombre = id ? (DATA.subjects.find(x=>x.id===id)||{}).name : row.querySelector('[data-nombre]').value.trim();
+      if(!nombre) return;
+      if(nota!==null && (isNaN(nota) || nota<0 || nota>5)){ materias.length = 0; materias.push('mal'); return; }
+      if(nota!==null) materias.push({ name:nombre, nota });
+    });
+    if(materias[0]==='mal'){ alert('Una de las notas no es un número entre 0 y 5.'); return; }
+    if(!materias.length){ alert('Escribe al menos una nota para cerrar.'); return; }
+    uniCfg().historial.push({ periodo: DATA.period || ('Bimestre ' + (uniCfg().historial.length+1)), materias, cerrado: fecha });
+    DATA.subjects = [];
+    DATA.academicTasks = DATA.academicTasks.filter(t=>!t.done);
+    saveData(); closeSheet(); renderAll();
+    avisar('¡Período cerrado, Sharon! 🎉');
+  };
 }
 function openTaskModal(){
   openSheet(`<h3>Agregar tarea / proyecto / entregable</h3>
