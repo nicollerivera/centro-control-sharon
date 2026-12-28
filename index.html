@@ -125,6 +125,12 @@ h1,h2,h3,.display{font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-
 /* el aviso de que eso ya estaba escrito, pegado encima de su fila */
 .contar-mismo{display:flex; align-items:flex-start; gap:7px; font-size:11.5px; color:var(--text-muted);
   margin:12px 0 -6px; padding:7px 9px; border-radius:9px; background:var(--accent-soft);}
+.yh-cosa{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 12px; margin-bottom:7px; border:none; border-radius:16px; background:var(--surface-2, var(--surface)); color:var(--text); font:inherit; font-size:14.5px; box-shadow:inset 4px 0 0 var(--yh-color);}
+.yh-cosa .yh-bola{flex:none; width:24px; height:24px; border-radius:50%; border:2px solid var(--yh-color); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#fff;}
+.yh-cosa.hecho .yh-bola{background:var(--yh-color);}
+.yh-cosa.hecho .yh-tit{text-decoration:line-through; color:var(--text-muted);}
+.yh-cosa .yh-tit{flex:1; font-weight:700;}
+.yh-cosa .yh-nota{font-size:12px; color:var(--text-dim);}
 .contar-mismo input{margin-top:1px; flex:none;}
 .contar-mismo b{color:var(--text);}
 .sheet .contar{margin-bottom:6px;}
@@ -1856,13 +1862,7 @@ function renderPortada(t, vencen){
   const hacer = {
     /* la caja de escribir el dia vive aca ahora: antes eran cuatro puertas
        para anotar en la misma pantalla, y quedan dos (los rapidos y el +) */
-    hice:()=>{
-      openSheet(`<h3>¿Qué hiciste hoy?</h3>${cajaContar(t)}
-        <button type="button" class="mas-campos" id="conHoras">Prefiero ponerle la hora</button>`);
-      engancharContar(sheet);
-      const txt = sheet.querySelector('.contar-txt'); if(txt) setTimeout(()=>txt.focus(), 120);
-      document.getElementById('conHoras').onclick = ()=>{ closeSheet(); openYaHiceModal(); };
-    },
+    hice:()=>openYaHice(),
     gaste:()=>openMovimientoModal(movNuevo('gasto')),
     entro:()=>openMovimientoModal(movNuevo('ingreso')),
     cita:()=>openEventModal(),
@@ -4983,7 +4983,7 @@ function opcionesDeAgregar(){
     const dia = calSelected || todayStr();
     return [
       ...(dia < todayStr() ? [{ que:'Algo que ya hice', nota:'queda anotado ese día, ya marcado',
-        hacer:()=>openYaHiceModal({ date:dia }) }] : []),
+        hacer:()=>openYaHice({ date:dia }) }] : []),
       { que:'Un turno', nota:'Infinity, Asignar o Movistar', hacer:()=>openTurnoModal() },
       { que:'Algo con fecha y hora', nota:'una cita, un evento', hacer:()=>openEventModal() },
       { que:'Algo que se repite', nota:'clases, Joel, gym', hacer:()=>openRoutineModal() },
@@ -5025,13 +5025,13 @@ function opcionesDeAgregar(){
       { que:'Una lista nueva', nota:'como una nota de Keep', hacer:()=>openListaModal(null) },
       { que:'Algo con fecha', nota:'lo sin fecha va en su lista', hacer:()=>openEventModal() },
       { que:'Algo de Nexxa', nota:'comprar material, ir a un evento', hacer:()=>openNexxaModal() },
-      { que:'Algo que ya hiciste', nota:'para que quede registrado', hacer:()=>openYaHiceModal() }
+      { que:'Algo que ya hiciste', nota:'para que quede registrado', hacer:()=>openYaHice() }
     ];
   }
   if(vista==='yo') return [{ que:'Una nota tuya', nota:'', hacer:()=>openPersonalModal() }];
   /* En Hoy casi nunca esta agendando: esta contando lo que ya paso. */
   if(vista==='hoy') return [
-    { que:'Algo que ya hice', nota:'el gym, un rato de celular, lo que cambió', hacer:()=>openYaHiceModal() },
+    { que:'Algo que ya hice', nota:'la rutina, el gym, lo de siempre', hacer:()=>openYaHice() },
     { que:'Cuánto dormí', nota:'aunque te hayas acostado a las 2', hacer:()=>openSuenoModal() },
     { que:'Algo de Nexxa', nota:'comprar material, ir a un evento', hacer:()=>openNexxaModal() },
     { que:'Algo con fecha y hora', nota:'una cita, un evento', hacer:()=>openEventModal() }
@@ -5163,6 +5163,122 @@ function openEventModal(existing, preset){
    la noche entera viendo el celular. Se anota con sus horas y cae en la tira
    del día como algo hecho, asi que cuenta en el resumen de tiempo (pestaña Yo).
    Si no se acuerda de las horas, las deja vacias y queda anotado sin bloque. */
+/* ============================================================
+   YA HICE
+   Decir "el lunes hice la rutina" costaba ir al calendario, buscar el lunes y
+   tocar el circulo; y el formulario pedia que, de que area, desde, hasta y el
+   dia. Aca son dos toques: el dia y la cosa (D147). Lo de siempre sale de lo
+   que ella ya tiene: lo que se repite ese dia, sus rutinas del gym y lo que
+   mas ha escrito. Lo demas se escribe en una linea, y la hora solo si quiere.
+============================================================ */
+function ultimosDias(n){
+  const out = [];
+  for(let i=0; i<n; i++) out.push(fmtDate(addDays(new Date(), -i)));
+  return out;
+}
+function nombreDia(f){
+  const hoy = todayStr();
+  if(f === hoy) return 'Hoy';
+  if(f === fmtDate(addDays(new Date(), -1))) return 'Ayer';
+  const d = parseDate(f);
+  return DOW[d.getDay()].slice(0,3);
+}
+/* Lo que ella escribe una y otra vez (almorce, celular, estudie), sin lo que
+   ya sale por otro lado. Se cuenta por nombre, sin tildes ni mayusculas. */
+function loQueMasEscribe(maximo, fuera){
+  const desde = fmtDate(addDays(new Date(), -60));
+  const cuenta = new Map();
+  (DATA.events||[]).forEach(e=>{
+    if(e.status!=='hecho' || e.linkedType || !e.title || (e.date||'') < desde) return;
+    const k = sinTildes(e.title).trim().toLowerCase();
+    if(!k || fuera.has(k)) return;
+    const c = cuenta.get(k) || { titulo:e.title.trim(), cat:e.cat||'personal', veces:0 };
+    c.veces++; cuenta.set(k, c);
+  });
+  return [...cuenta.values()].filter(c=>c.veces>=2).sort((a,b)=>b.veces-a.veces).slice(0, maximo);
+}
+function loDeSiempre(fecha){
+  const d = parseDate(fecha);
+  const items = [];
+  const nombres = new Set();
+  weekdayItems(d.getDay(), fecha).forEach(c=>{
+    const id = c.materia ? 'materia:'+c.materia.id : c.ref ? 'rutina:'+c.ref.id : '';
+    if(!id) return;
+    nombres.add(sinTildes(c.name).trim().toLowerCase());
+    items.push({ clave:id, titulo:c.name, color:c.color, nota:c.start ? c.start : '',
+      hecho: estadoRepetido(fecha, id)==='hecho',
+      tocar:()=>marcarRepetido(fecha, id, 'hecho') });
+  });
+  gymData().rutinas.forEach(r=>{
+    const ses = gymData().sesiones.find(s=>s.rutinaId===r.id && s.fecha===fecha);
+    nombres.add(sinTildes('gym · ' + r.nombre).toLowerCase());
+    items.push({ clave:'gym:'+r.id, titulo:'Gym · ' + r.nombre, color:colorDeCosa('gym'), nota:'gym',
+      hecho: !!ses,
+      /* ya fue: se abre ese dia para ver o corregir los pesos, no se borra de un toque */
+      abrir: ses ? ()=>openGymSesionModal(r.id, ses) : null,
+      tocar:()=>{
+        const ejs = r.ejercicios || [], pesos = {};
+        ejs.forEach(ej=>{ const p = gymUltimoPeso(r.id, ej.id) || ej.peso; if(p) pesos[ej.id] = p; });
+        const nueva = { id:uid(), rutinaId:r.id, fecha, hechos:ejs.map(e=>e.id), pesos, nota:'' };
+        gymData().sesiones.push(nueva);
+        addLinkedEvent('personal', 'Gym · ' + r.nombre, fecha, '', '', 'gymSesion', nueva.id, { status:'hecho' });
+      } });
+  });
+  loQueMasEscribe(6, nombres).forEach(c=>{
+    const k = sinTildes(c.titulo).trim().toLowerCase();
+    const ya = ()=>(DATA.events||[]).find(e=>e.date===fecha && e.status==='hecho' && !e.linkedType && sinTildes(e.title||'').trim().toLowerCase()===k);
+    items.push({ clave:'escrito:'+k, titulo:c.titulo, color:c.cat==='personal' ? colorDeCosa(c.titulo) : catDe(c.cat).color, nota:'',
+      hecho: !!ya(),
+      tocar:()=>{
+        const e = ya();
+        if(e) DATA.events = DATA.events.filter(x=>x!==e);
+        else DATA.events.push({ id:uid(), creado:Date.now(), cat:c.cat, title:c.titulo, date:fecha,
+          start:'', end:'', status:'hecho', estMin:null, actualMin:null, notes:'' });
+      } });
+  });
+  return items;
+}
+function openYaHice(preset){
+  const p = preset || {};
+  let fecha = p.date || todayStr();
+  const dias = ultimosDias(7);
+  if(!dias.includes(fecha)) dias.push(fecha);
+  const pintar = ()=>{
+    /* lo que iba escribiendo no se pierde por tocar otra cosa */
+    const escrito = (sheet.querySelector('#yh_lista') || sheet.querySelector('#yh_dias')) && sheet.querySelector('.contar-txt') ? sheet.querySelector('.contar-txt').value : '';
+    const futuro = fecha > todayStr();
+    const lista = futuro ? [] : loDeSiempre(fecha);
+    openSheet(`<h3>Ya hice</h3>
+      <div class="chiprow envuelve" id="yh_dias" style="margin-bottom:6px;">
+        ${dias.map(f=>`<button type="button" class="chip ${f===fecha?'active':''}" data-dia="${f}">${esc(nombreDia(f))}</button>`).join('')}
+        <label class="chip" style="position:relative; overflow:hidden;">Otro día<input type="date" id="yh_otro" value="${esc(fecha)}" style="position:absolute; inset:0; opacity:0;"></label>
+      </div>
+      ${lista.length ? `<div class="field"><label>Un toque y queda hecho${fecha===todayStr()?'':' el '+esc(niceDateShort(fecha))}</label>
+        <div id="yh_lista">${lista.map((c,i)=>`
+          <button type="button" class="yh-cosa ${c.hecho?'hecho':''}" data-i="${i}" style="--yh-color:${c.color}">
+            <span class="yh-bola">${c.hecho?'✓':''}</span>
+            <span class="yh-tit">${esc(c.titulo)}</span>
+            ${c.nota ? `<span class="yh-nota">${esc(c.nota)}</span>` : ''}
+          </button>`).join('')}</div></div>` : ''}
+      <div class="field"><label>${lista.length ? 'Otra cosa' : '¿Qué hiciste?'}</label>${cajaContar(fecha)}</div>
+      <button type="button" class="mas-campos" id="yh_hora">Prefiero ponerle la hora</button>`);
+    sheet.querySelectorAll('#yh_dias [data-dia]').forEach(b=>b.onclick = ()=>{ fecha = b.dataset.dia; pintar(); });
+    const otro = document.getElementById('yh_otro');
+    otro.onchange = ()=>{ if(!otro.value) return; fecha = otro.value; if(!dias.includes(fecha)) dias.push(fecha); pintar(); };
+    sheet.querySelectorAll('#yh_lista [data-i]').forEach(b=>b.onclick = ()=>{
+      const c = lista[Number(b.dataset.i)];
+      if(c.hecho && c.abrir){ closeSheet(); c.abrir(); return; }
+      c.tocar();
+      saveData(); renderAll(); refrescarDiaCalendario();
+      pintar();
+    });
+    engancharContar(sheet);
+    if(escrito) sheet.querySelector('.contar-txt').value = escrito;
+    document.getElementById('yh_hora').onclick = ()=>{ closeSheet(); openYaHiceModal({ date:fecha }); };
+  };
+  pintar();
+}
+
 function openYaHiceModal(preset){
   const p = preset || {};
   const redondo = (min)=> hhmm(Math.max(0, Math.round(min/5)*5));
