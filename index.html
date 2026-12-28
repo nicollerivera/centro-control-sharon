@@ -1193,7 +1193,8 @@ let DATA = {
   gym: { rutinas: [], sesiones: [] },   // rutinas:{id,nombre,nota,ejercicios:[{id,nombre,series,reps,peso}]} · sesiones:{id,rutinaId,fecha,hechos:[],pesos:{},nota}
   deudas: [],          // {id,nombre,sentido,monto,fecha,fechaHasta,aprox,nota,movs:[]}
   compromisosSembrados: false,
-  platoSembrado: false
+  platoSembrado: false,
+  sinClaude: false
 };
 let saveTimer=null;
 let dirty=false;        // hay cambios locales que todavía no subieron
@@ -4997,7 +4998,7 @@ function opcionesDeAgregar(){
     { que:'Un ingreso', nota:'plata que ya te entró', hacer:()=>openMovimientoModal(movNuevo('ingreso')) },
     { que:'Un paso de plata', nota:'de efectivo a Nequi, del banco a la mano', hacer:()=>openMovimientoModal(movNuevo('traslado')) },
     { que:'Un pago pendiente', nota:'algo que toca pagar', hacer:()=>openMovimientoModal({ id:null, _nuevo:true, cat:'finanzas', type:'pago', amount:'', moneda:'COP', categoria:'Otros', persona:'', title:'', date:todayStr(), notes:'', status:'pendiente' }) },
-    { que:'Un cobro de cada mes', nota:'como Datos o Claude', hacer:()=>openSuscripcionModal() },
+    { que:'Un cobro de cada mes', nota:'como Datos o One', hacer:()=>openSuscripcionModal() },
     { que:'Un préstamo', nota:'lo que debes o te deben', hacer:()=>openDeudaModal() },
     { que:'Una compra a cuotas', nota:'', hacer:()=>openInstallmentModal() },
     ...(CATEGORIAS_GASTO.some(c=>Number(DATA.plata.topes[c])>0) ? [] : [{ que:'Topes de presupuesto', nota:'un máximo por categoría', hacer:()=>openTopesModal() }])
@@ -6041,6 +6042,12 @@ function sembrarCompromisos(){
 /* Lo que Sharon me dicto de sus cobros, deudas y el evento del 27. Se siembra
    una sola vez; de ahi en adelante manda lo que ella edite en la app. */
 function sembrarPlata(){
+  /* Claude ya no lo paga ella (27 dic 2026): el cobro de cada mes se va una
+     sola vez. Lo que ya pago y quedo en los movimientos se queda. */
+  if(!DATA.sinClaude){
+    DATA.sinClaude = true;
+    DATA.suscripciones = (DATA.suscripciones||[]).filter(x=>sinTildes(x.nombre||'').trim()!=='claude');
+  }
   if(DATA.platoSembrado) return;
   DATA.platoSembrado = true;
   if(DATA.plata.tasaUSD===null){ DATA.plata.tasaUSD = 3200; DATA.plata.tasaFecha = todayStr(); }
@@ -6048,7 +6055,6 @@ function sembrarPlata(){
   if(!DATA.suscripciones.length){
     DATA.suscripciones = [
       { id:uid(), nombre:'Datos',  monto:45000, moneda:'COP', dia:15, nota:'llega el 8, la pagas el 15' },
-      { id:uid(), nombre:'Claude', monto:20,    moneda:'USD', dia:19, nota:'' },
       { id:uid(), nombre:'One',    monto:9000,  moneda:'COP', dia:27, nota:'' }
     ];
   }
@@ -7903,7 +7909,7 @@ function openTopesModal(){
 function openSuscripcionModal(existente){
   const x = existente || { id:null, nombre:'', monto:'', moneda:'COP', dia:'', nota:'' };
   openSheet(`<h3>${existente?'Editar cobro':'Cobro que vuelve cada mes'}</h3>
-    <div class="field"><label>¿Qué es?</label><input type="text" id="f_sname" value="${esc(x.nombre)}" placeholder="Ej: Datos, Claude"></div>
+    <div class="field"><label>¿Qué es?</label><input type="text" id="f_sname" value="${esc(x.nombre)}" placeholder="Ej: Datos, One"></div>
     <div class="field-row">
       <div class="field"><label>Cuánto</label><input type="number" id="f_smonto" inputmode="decimal" value="${x.monto}"></div>
       <div class="field"><label>Moneda</label><select id="f_smoneda">
