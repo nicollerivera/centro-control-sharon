@@ -1095,9 +1095,23 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
   .cal-nav{margin-bottom:8px;}
   .cal-nav h2{font-size:17px;}
 
-  /* las demas pestañas: una sola columna, pero no tan larga de leer */
-  #view-pendientes,#view-plata,#view-yo{max-width:760px; margin:0 auto;}
-  body[data-vista="pendientes"] .topbar,body[data-vista="plata"] .topbar,body[data-vista="yo"] .topbar{max-width:760px; margin:0 auto;}
+  /* ---- Plata: lo que tienes a la izquierda, lo demas a la derecha ---- */
+  #sub-finanzas{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 22px; align-items:start;}
+  #sub-finanzas > .saldo-card{grid-column:1; margin:0;}
+  #sub-finanzas > .pleg-lista{grid-column:2; grid-row:1 / span 3;}
+
+  /* ---- Pendientes: cada lista es una tarjeta, una al lado de la otra ---- */
+  #view-pendientes > [id^="sub-"]:not([hidden]):not([style*="none"]){display:grid !important;
+    grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; align-items:start;}
+  #view-pendientes > [id^="sub-"] > :not(.pleg){grid-column:1 / -1;}
+  #sub-listas > #listasBody,#sub-listas > #checklistBody{display:contents;}
+  #view-pendientes .pleg{margin:0;}
+  #view-pendientes .subtabs-wrap{margin-bottom:14px;}
+
+  /* ---- Yo: dos columnas ---- */
+  #view-yo.active{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 22px; align-items:start;}
+  #view-yo .col-izq > .section-title:first-child,#view-yo .col-der > .section-title:first-child{margin-top:0;}
+  #view-yo .col-der > .plegable:first-of-type{margin-top:22px;}
 
   /* la hoja que sube: en pantalla grande es una ventana al centro */
   .overlay{align-items:center; justify-content:center; padding:24px;}
@@ -1218,10 +1232,13 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
   <div class="view" id="view-yo">
     <!-- dic 2026: arriba lo de todos los dias; lo que se configura una vez,
          guardado en Ajustes, cerrado -->
+    <div class="col-izq">
     <div class="section-title">Tu semana</div>
     <div id="resumenBox"></div>
     <div class="section-title">Ciclo</div>
     <div id="cycleBox"></div>
+    </div>
+    <div class="col-der">
     <div class="section-title">Tus notas</div>
     <div id="sub-personal"></div>
     <details class="plegable" data-pleg="yo-tiempo">
@@ -1242,6 +1259,7 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
         <div id="respaldoBox"></div>
       </div>
     </details>
+    </div>
   </div>
 
   <button class="fab" id="fabAdd">+</button>
