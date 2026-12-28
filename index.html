@@ -1086,9 +1086,14 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
   .hm-dia.hoy.hay::after{background:#6A47E8;}
 
   /* ---- Calendario: el mes a la izquierda, el dia a la derecha ---- */
-  #view-calendario.active{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0 28px; align-items:start;}
+  #view-calendario.active{display:grid; grid-template-columns:minmax(0,600px) minmax(0,1fr); gap:0 28px; align-items:start;}
   #view-calendario .col-izq{position:sticky; top:110px;}
   #view-calendario .col-der > :first-child > :first-child{margin-top:0;}
+  /* las casillas cuadradas en una columna ancha quedaban enormes: en el
+     computador miden lo que cabe para que el mes entero se vea sin bajar */
+  .cal-cell{aspect-ratio:auto; height:clamp(40px, calc((100vh - 300px) / 6), 68px); border-radius:12px;}
+  .cal-nav{margin-bottom:8px;}
+  .cal-nav h2{font-size:17px;}
 
   /* las demas pestañas: una sola columna, pero no tan larga de leer */
   #view-pendientes,#view-plata,#view-yo{max-width:760px; margin:0 auto;}
