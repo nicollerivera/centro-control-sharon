@@ -1233,6 +1233,8 @@ html[data-tema="oscuro"] .hero-btn{background:#F1ECFF; color:#4A3797;}
     <!-- dic 2026: arriba lo de todos los dias; lo que se configura una vez,
          guardado en Ajustes, cerrado -->
     <div class="col-izq">
+    <div class="section-title">Mis metas</div>
+    <div id="metasBox"></div>
     <div class="section-title">Tu semana</div>
     <div id="resumenBox"></div>
     <div class="section-title">Ciclo</div>
@@ -1322,6 +1324,7 @@ let DATA = {
   plata: { saldo:null, saldoFecha:'', tasaUSD:null, tasaFecha:'', topes:{}, bolsillos:[] },
   uni: { pasaCon:3.0, maxFallas:8, historial:[] },   // historial: {periodo, materias:[{name,nota}]}
   marca: { ideas:[], publicaciones:[] },             // marca personal (D73)
+  metas: { hechas:{}, extras:[], ajustes:{} },       // Mis metas 2027
   diario: {},                                        // {fecha:{sueno:[],animo,cerrado}}
   suscripciones: [],   // {id,nombre,monto,moneda,dia,nota} — vuelven cada mes
   /* El gym no va por dias de la semana: sus dias no se repiten. Son rutinas
@@ -5079,7 +5082,208 @@ try{ RESUMEN_VISTA = localStorage.getItem('resumenVista') || 'semana'; }catch(e)
 /* ============================================================
    RENDER: YO
 ============================================================ */
+/* ============================================================
+   MIS METAS 2027
+   Las metas van aqui; en DATA.metas solo se guarda lo que ella cambia
+   (cumplidas, agregadas y correcciones). Los avances no se anotan aparte:
+   salen solos de lo que marca como hecho.
+============================================================ */
+const METAS_AREAS = [
+  ['mk','💼','Marketing y trabajo', `Ser experta en marketing|Trabajar con marcas increíbles|Que me paguen por hacer contenido|Conseguir clientes fijos mensuales|Ir a eventos para hacer contactos|Que muchas más marcas me contacten sin yo buscarlas|Llegar a mis primeros 10 mil seguidores|Aprender a editar video mejor|Hablar en cámara sin pena|Comprar luces, micrófono y trípode|Ser reconocida por mi trabajo|Tener mi propia agencia de marketing|Vender mis apps a negocios|Trabajar desde donde quiera`],
+  ['nx','🎈','Nexxa', `Que sea rentable|Que sea una empresa grande|Tener un punto físico de Nexxa|Darle trabajo a muchas más personas|Formalizar el negocio y la marca|Delegar mucho más en Nexxa|Tener un coordinador o coordinadora|Que Nexxa sea más óptima con la IA|Que lleguen clientes de muchos más lugares|Que lleguen clientes con eventos completos|Hacer asociaciones con otras empresas|Tener mucho más personal|Tener el punto físico de Nexxa donde también pueda vivir sola y gestionar todo|Tener uniforme e imagen para el equipo|Tener bodega e inventario propio|Que Nexxa funcione sin mí unos días`],
+  ['pl','💰','Plata e independencia', `Tener una muy buena estabilidad económica|Independizarme|Tener un segundo ingreso fijo|Aprender a invertir|Separar mi plata y la de Nexxa|Organizar y pagar mis deudas|Tener un fondo para emergencias|Tener asesoría financiera con Pablo financiero para tener un orden`],
+  ['co','🛍️','Compras', `Mejorar el portátil|Mejorar todas mis cosas para trabajar|Comprar un celular gama alta|Comprar una moto|Comprar lentes|Comprar más ropa y tenis|Comprar armario y cosas del hogar|Comprar un nevecón|Comprar lavadora|Comprar un buen televisor|Comprar cama y colchón nuevos|Decorar mi espacio a mi gusto|Comprar perfumes|Comprar bolsos y accesorios|Comprar un reloj inteligente|Comprar una cámara`],
+  ['es','📚','Estudio y habilidades', `Aprender más en la universidad|Estudiar inglés|Sacar el pase|Aprender a vender mejor|Aprender fotografía|Aprender a cocinar|Dominar la inteligencia artificial`],
+  ['yo','✨','Yo', `Ser más fit|Mejorar mi alimentación|Mejorar mi estética|Mejorar como persona|Viajar mucho|Dormir mejor|Hacerme chequeos médicos y odontológicos|Tener una rutina de piel y cabello|Tomar más agua|Organizar mejor mi tiempo|Leer o escuchar un libro al mes|Ganar seguridad en mí|Usar menos el celular sin necesidad|Aprender a expresar mis sentimientos|Vestirme mejor|Tener un glow up|Cambiar de look en el pelo|Cuidar mi sonrisa|Aprender a maquillarme mejor|Mejorar mi postura|Aprender a poner límites|Tatuarme más|Hacerme depilación láser|Tomar vacaciones de verdad|Tener un día libre a la semana|Ayudar a una causa que me importe|Ayudar a más personas|Celebrar mi cumpleaños como quiero|Tener citas conmigo misma`],
+  ['ge','🤍','Mi gente', `Pasar más tiempo con mi familia|Darle un gusto grande a mi familia|Cuidar mis amistades|Conocer gente con mis mismas metas`],
+  ['ex','🌄','Experiencias', `Sacar el pasaporte|Conocer un país nuevo|Conocer más ciudades y lugares|Ir a un concierto o festival|Probar un hobby nuevo|Probar deportes nuevos|Conocer el mar o volver a verlo|Hacer hiking|Subir montañas|Conocer pueblos|Lanzarme de un avión|Hacer bungee y otras actividades de mucha adrenalina|Ir al Llano y vivir la experiencia llanera al 100 %|Hacer parapente|Hacer rafting|Hacer canopy o torrentismo|Bucear o hacer snorkel|Acampar una noche|Montar a caballo en el Llano|Ver un amanecer desde una montaña|Conocer el Amazonas|Ver ballenas en el Pacífico|Ir a un carnaval o feria, como el de Barranquilla o la Feria de las Flores|Hacer un viaje sola|Montar en globo aerostático|Aprender a nadar|Correr 5 km en una carrera|Sembrar un árbol|Salir más`]
+];
+const METAS_BASE = METAS_AREAS.flatMap(([area,,,txt])=>txt.split('|').map((t,i)=>({ id:area+i, area, t })));
+/* Palabra que ella escribe -> meta a la que suma. Gana la primera que calce. */
+const METAS_PISTAS = [
+  [/\bingles\b|duolingo/, 'Estudiar inglés'],
+  [/\bgym\b|entren|ejercicio|cardio/, 'Ser más fit'],
+  [/\bnadar\b|\bnade\b|natacion/, 'Aprender a nadar'],
+  [/\btrot|\bcorrer\b|\b5 ?k\b/, 'Correr 5 km en una carrera'],
+  [/sacar el pase|clase de manejo|conduccion/, 'Sacar el pase'],
+  [/ahorr/, 'Tener una muy buena estabilidad económica'],
+  [/invert|inversion/, 'Aprender a invertir'],
+  [/asesoria financiera|pablo financiero/, 'Tener asesoría financiera con Pablo financiero para tener un orden'],
+  [/marketing|\bads\b|pauta|campana|trafficker|embudo|publicidad/, 'Ser experta en marketing'],
+  [/\b(grabe|grabar|edite|editar|publique|subi)\b.*(video|reel|contenido)|\bcontenido\b/, 'Que me paguen por hacer contenido'],
+  [/nexxa|globo|decorac|montaje/, 'nx'],
+  [/universidad|parcial|estudi|\bquiz\b|semillero|\bclase/, 'Aprender más en la universidad'],
+  [/cocin/, 'Aprender a cocinar'],
+  [/fotografi/, 'Aprender fotografía'],
+  [/hiking|caminata|senderis/, 'Hacer hiking'],
+  [/familia|mi mama|mi papa\b|abuel/, 'Pasar más tiempo con mi familia'],
+  [/\bamig[oa]s?\b/, 'Cuidar mis amistades'],
+  [/\bleer\b|\blei\b|\blibro\b/, 'Leer o escuchar un libro al mes'],
+  [/medico|odontolog|dentista|chequeo/, 'Hacerme chequeos médicos y odontológicos'],
+  [/depilacion|\blaser\b/, 'Hacerme depilación láser'],
+  [/tatu/, 'Tatuarme más'],
+  [/skincare|facial/, 'Tener una rutina de piel y cabello']
+];
+var METAS_VISTA = 'semana';
+function metasData(){
+  const m = DATA.metas || (DATA.metas = {});
+  m.hechas = m.hechas || {}; m.extras = m.extras || []; m.ajustes = m.ajustes || {};
+  return m;
+}
+function metasTodas(){ return METAS_BASE.concat(metasData().extras); }
+function metaArea(id){ return METAS_AREAS.find(a=>a[0]===id); }
+/* el valor guardado es el id de una meta, el de un area, o '' si no cuenta */
+function metaDestino(v){
+  if(!v) return null;
+  if(metaArea(v)) return { area:v, meta:null };
+  const g = metasTodas().find(x=>x.id===v);
+  return g ? { area:g.area, meta:g } : null;
+}
+function metaAdivinar(titulo, cat){
+  const t = sinTildes(titulo).toLowerCase();
+  if(/\bno (fui|hice|pude|estudie|entrene|alcance)\b/.test(t)) return '';
+  if(cat==='finanzas' && !/ahorr|invert/.test(t)) return '';
+  const p = METAS_PISTAS.find(x=>x[0].test(t));
+  if(p){ const g = METAS_BASE.find(x=>x.t===p[1]); return g ? g.id : p[1]; }
+  const porCat = { nexxa:'nx', ads:'mk0', universidad:'es0' };
+  return porCat[cat] || '';
+}
+/* Todo lo hecho entre dos fechas, con la meta a la que suma (o ninguna). */
+function metasHechos(desde, hasta){
+  const out = [], vistos = new Set(), aj = metasData().ajustes;
+  const meter = (key, fecha, titulo, cat)=>{
+    const unico = fecha+'|'+sinTildes(titulo).trim().toLowerCase();
+    if(!titulo || vistos.has(unico)) return;
+    vistos.add(unico);
+    const v = key in aj ? aj[key] : metaAdivinar(titulo, cat);
+    out.push({ key, fecha, titulo, destino:metaDestino(v) });
+  };
+  (DATA.events||[]).forEach(e=>{
+    if(e.status==='hecho' && e.date>=desde && e.date<=hasta) meter(e.id, e.date, e.title, e.cat);
+  });
+  Object.entries(DATA.diario||{}).forEach(([fecha,d])=>{
+    if(fecha<desde || fecha>hasta) return;
+    Object.entries(d.repetidos||{}).forEach(([clave,estado])=>{
+      if(estado!=='hecho') return;
+      const [tipo,id] = clave.split(':');
+      const ref = tipo==='materia' ? (DATA.subjects||[]).find(x=>x.id===id) : (DATA.routines||[]).find(x=>x.id===id);
+      if(ref) meter(fecha+'|'+clave, fecha, ref.title || ref.name, tipo==='materia' ? 'universidad' : ref.cat);
+    });
+  });
+  return out.sort((a,b)=>b.fecha.localeCompare(a.fecha));
+}
+function metasRacha(){
+  const dias = new Set(metasHechos('2000-01-01', todayStr()).filter(h=>h.destino).map(h=>h.fecha));
+  let f = todayStr(), n = 0;
+  const ayer = x=>fmtDate(addDays(parseDate(x), -1));
+  if(!dias.has(f)) f = ayer(f);       // hoy todavia no se ha acabado
+  while(dias.has(f)){ n++; f = ayer(f); }
+  return n;
+}
+function renderMetas(){
+  const caja = document.getElementById('metasBox');
+  if(!caja) return;
+  const hoy = todayStr(), mes = METAS_VISTA==='mes';
+  const desde = mes ? hoy.slice(0,8)+'01' : lunesDe(hoy);
+  /* se compara con el mismo tramo de la semana o del mes anterior */
+  let antesDesde, antesHasta;
+  if(mes){
+    const d = parseDate(hoy), ini = new Date(d.getFullYear(), d.getMonth()-1, 1);
+    const tope = new Date(d.getFullYear(), d.getMonth(), 0).getDate();
+    antesDesde = fmtDate(ini);
+    antesHasta = fmtDate(new Date(ini.getFullYear(), ini.getMonth(), Math.min(d.getDate(), tope)));
+  } else {
+    antesDesde = fmtDate(addDays(parseDate(desde), -7));
+    antesHasta = fmtDate(addDays(parseDate(hoy), -7));
+  }
+  const ahora = metasHechos(desde, hoy).filter(h=>h.destino);
+  const antes = metasHechos(antesDesde, antesHasta).filter(h=>h.destino);
+  const cuenta = {}; ahora.forEach(h=>cuenta[h.destino.area] = (cuenta[h.destino.area]||0)+1);
+  const max = Math.max(1, ...Object.values(cuenta));
+  const quietas = METAS_AREAS.filter(a=>!cuenta[a[0]]);
+  const racha = metasRacha();
+  const veredicto = !ahora.length && !antes.length ? `Aún no hay avances. Anota lo que hagas y aquí se suma solo.`
+    : ahora.length > antes.length ? `Vas mejor: ${ahora.length} avances, contra ${antes.length} a estas alturas ${mes?'del mes pasado':'de la semana pasada'}.`
+    : ahora.length < antes.length ? `Vas más suave: ${ahora.length} avances, contra ${antes.length} a estas alturas ${mes?'del mes pasado':'de la semana pasada'}.`
+    : `Vas igual: ${ahora.length} avances en este tramo, como ${mes?'el mes pasado':'la semana pasada'}.`;
+  const total = metasTodas().length, listas = metasTodas().filter(g=>metasData().hechas[g.id]).length;
+  const deHoy = metasHechos(hoy, hoy);
+  caja.innerHTML = `<div class="card">
+    <div class="res-tabs">
+      <button class="res-tab ${mes?'':'activa'}" data-mv="semana">Semana</button>
+      <button class="res-tab ${mes?'activa':''}" data-mv="mes">Mes</button>
+      <span class="res-rango">${racha ? '🔥 '+racha+(racha===1?' día seguido':' días seguidos') : 'Sin racha todavía'}</span>
+    </div>
+    <div style="margin:12px 0; font-weight:700; font-size:14px;">${veredicto}</div>
+    ${METAS_AREAS.filter(a=>cuenta[a[0]]).sort((a,b)=>cuenta[b[0]]-cuenta[a[0]]).map(a=>`
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:12.5px;">
+        <span style="width:130px; flex:none;">${a[1]} ${a[2]}</span>
+        <span style="flex:1; height:8px; border-radius:8px; background:var(--surface-2); overflow:hidden;"><span style="display:block; height:100%; width:${cuenta[a[0]]/max*100}%; background:var(--accent);"></span></span>
+        <b style="width:22px; text-align:right;">${cuenta[a[0]]}</b>
+      </div>`).join('')}
+    ${ahora.length && quietas.length ? `<div class="helptext" style="margin:8px 0 0;">Sin avances ${mes?'este mes':'esta semana'}: ${quietas.map(a=>a[2]).join(', ')}.</div>` : ''}
+    ${deHoy.length ? `<div style="margin-top:12px; font-size:12px; color:var(--text-muted); font-weight:600;">Hoy (toca para corregir)</div>
+      ${deHoy.map((h,i)=>`<button type="button" class="yh-cosa" data-mh="${i}" style="--yh-color:var(--accent); margin:6px 0 0;">
+        <span class="yh-tit">${esc(h.titulo)}</span>
+        <span class="yh-nota">${h.destino ? metaArea(h.destino.area)[1]+' '+esc(h.destino.meta ? h.destino.meta.t : metaArea(h.destino.area)[2]) : 'no suma'}</span>
+      </button>`).join('')}` : ''}
+    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="metasAnotar">Anotar lo que hice</button>
+      <button class="btn btn-ghost" id="metasVer">Mis metas (${listas}/${total})</button>
+    </div>
+  </div>`;
+  caja.querySelectorAll('[data-mv]').forEach(b=>b.onclick = ()=>{ METAS_VISTA = b.dataset.mv; renderMetas(); });
+  caja.querySelectorAll('[data-mh]').forEach(b=>b.onclick = ()=>corregirAvance(deHoy[Number(b.dataset.mh)]));
+  document.getElementById('metasAnotar').onclick = ()=>openYaHice();
+  document.getElementById('metasVer').onclick = ()=>openMetas();
+}
+function corregirAvance(h){
+  const actual = h.destino ? (h.destino.meta ? h.destino.meta.id : h.destino.area) : '';
+  openSheet(`<h3>¿A qué meta suma?</h3>
+    <div class="helptext" style="margin:-4px 0 12px;">${esc(h.titulo)}</div>
+    <div class="field"><select id="f_meta"><option value="">No suma a ninguna</option>
+      ${METAS_AREAS.map(a=>`<optgroup label="${a[1]} ${a[2]}"><option value="${a[0]}">${a[2]} en general</option>
+        ${metasTodas().filter(g=>g.area===a[0]).map(g=>`<option value="${esc(g.id)}">${esc(g.t)}</option>`).join('')}</optgroup>`).join('')}
+    </select></div>
+    <div class="sheet-actions"><button class="btn btn-primary" id="f_metaok">Guardar</button></div>`);
+  document.getElementById('f_meta').value = actual;
+  document.getElementById('f_metaok').onclick = ()=>{
+    metasData().ajustes[h.key] = document.getElementById('f_meta').value;
+    saveData(); closeSheet(); renderAll();
+  };
+}
+function openMetas(abierta){
+  const m = metasData(), pasos = {};
+  metasHechos('2000-01-01', todayStr()).forEach(h=>{ if(h.destino && h.destino.meta) pasos[h.destino.meta.id] = (pasos[h.destino.meta.id]||0)+1; });
+  openSheet(`<h3>Mis metas 2027</h3>
+    ${METAS_AREAS.map(a=>{
+      const gs = metasTodas().filter(g=>g.area===a[0]);
+      return `<details data-ma="${a[0]}" ${abierta===a[0]?'open':''} style="margin-bottom:8px;">
+        <summary style="font-weight:700; padding:8px 0;">${a[1]} ${a[2]} · ${gs.filter(g=>m.hechas[g.id]).length}/${gs.length}</summary>
+        ${gs.map(g=>`<button type="button" class="yh-cosa ${m.hechas[g.id]?'hecho':''}" data-mg="${esc(g.id)}" style="--yh-color:var(--accent);">
+          <span class="yh-bola">${m.hechas[g.id]?'✓':''}</span><span class="yh-tit">${esc(g.t)}</span>
+          <span class="yh-nota">${pasos[g.id] ? pasos[g.id]+(pasos[g.id]===1?' paso':' pasos') : ''}</span></button>`).join('')}
+      </details>`;
+    }).join('')}
+    <div class="field" style="margin-top:12px;"><label>Meta nueva</label><input type="text" id="f_mnueva" placeholder="Escríbela como la dirías"></div>
+    <div class="field"><select id="f_marea">${METAS_AREAS.map(a=>`<option value="${a[0]}">${a[1]} ${a[2]}</option>`).join('')}</select></div>
+    <div class="sheet-actions"><button class="btn btn-primary" id="f_madd">Agregar</button></div>`);
+  sheet.querySelectorAll('[data-mg]').forEach(b=>b.onclick = ()=>{
+    const id = b.dataset.mg, arriba = sheet.scrollTop;
+    if(m.hechas[id]) delete m.hechas[id]; else m.hechas[id] = todayStr();
+    saveData(); renderAll(); openMetas(b.closest('details').dataset.ma); sheet.scrollTop = arriba;
+  });
+  document.getElementById('f_madd').onclick = ()=>{
+    const t = document.getElementById('f_mnueva').value.trim();
+    if(!t) return;
+    const area = document.getElementById('f_marea').value;
+    m.extras.push({ id:'x'+uid(), area, t });
+    saveData(); renderAll(); openMetas(area);
+  };
+}
+
 function renderYo(){
+  renderMetas();
   renderResumen();
   const box = document.getElementById('cycleBox');
   const starts = [...DATA.cycle.starts].sort();
